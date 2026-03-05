@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code アップデート履歴 & 進化の全記録</title>
+<style>
+  :root {
+    --primary: #D97706;
+    --primary-light: #FEF3C7;
+    --secondary: #7C3AED;
+    --secondary-light: #EDE9FE;
+    --accent: #059669;
+    --accent-light: #D1FAE5;
+    --danger: #DC2626;
+    --danger-light: #FEE2E2;
+    --info: #2563EB;
+    --info-light: #DBEAFE;
+    --bg: #F8FAFC;
+    --bg-card: #FFFFFF;
+    --bg-card2: #F1F5F9;
+    --text: #1E293B;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.8;
+  }
+  .sidebar {
+    position: fixed; top:0; left:0; width:280px; height:100vh;
+    background: #FFFFFF; border-right: 1px solid var(--border);
+    overflow-y: auto; z-index:100; padding: 20px 0;
+  }
+  .sidebar h2 { padding: 0 20px 15px; font-size: 1.05rem; color: var(--primary); border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+  .sidebar a { display: block; padding: 7px 20px; color: var(--text-muted); text-decoration: none; font-size: 0.88rem; transition: all 0.2s; }
+  .sidebar a:hover { color: var(--primary); background: rgba(217,119,6,0.1); }
+  .sidebar .nav-section { font-size: 0.72rem; color: var(--primary); text-transform: uppercase; padding: 12px 20px 4px; letter-spacing: 1px; font-weight: 700; }
+  .sidebar .back-link { display: block; padding: 10px 20px; color: var(--accent); font-weight: 700; font-size: 0.85rem; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+  .main { margin-left: 280px; padding: 40px 55px; max-width: 1100px; }
+  .hero {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 50%, #EFF6FF 100%);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 50px 45px; margin-bottom: 50px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(220,38,38,0.06) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(217,119,6,0.08) 0%, transparent 50%);
+  }
+  .hero h1 { font-size: 2.3rem; position: relative; margin-bottom: 12px; }
+  .hero h1 span { color: var(--danger); }
+  .hero p { font-size: 1.05rem; color: var(--text-muted); position: relative; }
+  section { margin-bottom: 55px; }
+  h2.section-title { font-size: 1.6rem; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); display: inline-block; }
+  h3 { font-size: 1.2rem; margin: 20px 0 10px; color: var(--primary); }
+  h4 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--secondary); }
+  p { margin-bottom: 10px; }
+  a { color: var(--primary); }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 18px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
+  .card-mini { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .card-mini h4 { margin-top: 0; }
+  .diagram { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin: 20px 0; overflow-x: auto; }
+  .diagram-title { text-align: center; font-weight: 700; color: var(--primary); margin-bottom: 18px; font-size: 1.05rem; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; background: var(--bg-card); border-radius: 8px; overflow: hidden; }
+  th { background: var(--bg-card2); padding: 10px 14px; text-align: left; font-size: 0.88rem; color: var(--primary); }
+  td { padding: 9px 14px; border-top: 1px solid var(--border); font-size: 0.88rem; }
+  .tip { border-left: 4px solid var(--accent); background: rgba(5,150,105,0.1); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .tip-title { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .info { border-left: 4px solid var(--info); background: rgba(37,99,235,0.1); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .info-title { font-weight: 700; color: var(--info); margin-bottom: 4px; }
+  .warning { border-left: 4px solid var(--danger); background: rgba(220,38,38,0.1); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .warning-title { font-weight: 700; color: var(--danger); margin-bottom: 4px; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 0.73rem; font-weight: 700; margin-right: 4px; }
+  .badge-new { background: var(--danger-light); color: #991B1B; }
+  .badge-improved { background: var(--info-light); color: #1E40AF; }
+  .badge-model { background: var(--secondary-light); color: #5B21B6; }
+  .code-block {
+    background: #F6F8FA; border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px 20px; margin: 12px 0;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85rem; overflow-x: auto; line-height: 1.65; color: #24292f;
+    white-space: pre-wrap;
+  }
+  .code-block .comment { color: #6e7781; }
+  .code-block .keyword { color: #cf222e; }
+  .code-block .string { color: #0a3069; }
+  .code-block .key { color: #953800; }
+
+  /* ===== TIMELINE ===== */
+  .timeline { position: relative; padding-left: 40px; margin: 25px 0; }
+  .timeline::before {
+    content: ''; position: absolute; left: 14px; top: 0; bottom: 0;
+    width: 3px; background: linear-gradient(to bottom, var(--danger), var(--primary), var(--secondary), var(--accent), var(--info));
+    border-radius: 2px;
+  }
+  .tl-item { position: relative; margin-bottom: 30px; }
+  .tl-dot {
+    position: absolute; left: -33px; top: 6px; width: 16px; height: 16px;
+    border-radius: 50%; border: 3px solid var(--bg);
+  }
+  .tl-dot.red { background: var(--danger); }
+  .tl-dot.orange { background: var(--primary); }
+  .tl-dot.purple { background: var(--secondary); }
+  .tl-dot.green { background: var(--accent); }
+  .tl-dot.blue { background: var(--info); }
+  .tl-date { font-size: 0.82rem; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+  .tl-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+  .tl-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .tl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tl-tag { background: var(--bg-card2); border: 1px solid var(--border); border-radius: 5px; padding: 2px 8px; font-size: 0.78rem; }
+
+  /* ===== MODEL CARD ===== */
+  .model-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; margin-bottom: 15px; position: relative; overflow: hidden;
+  }
+  .model-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+  }
+  .model-card.opus::before { background: var(--danger); }
+  .model-card.sonnet::before { background: var(--primary); }
+  .model-card.haiku::before { background: var(--accent); }
+  .model-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .model-name { font-size: 1.15rem; font-weight: 700; }
+  .model-id { font-size: 0.78rem; color: var(--text-muted); font-family: monospace; background: var(--bg-card2); padding: 2px 8px; border-radius: 4px; }
+
+  /* ===== METER ===== */
+  .meter { margin: 6px 0; }
+  .meter-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2px; }
+  .meter-bar { height: 8px; background: var(--bg-card2); border-radius: 4px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 4px; }
+
+  /* ===== FUTURE CARD ===== */
+  .future-card {
+    background: var(--bg-card); border: 1px dashed var(--border);
+    border-radius: 12px; padding: 20px; margin-bottom: 15px;
+    opacity: 0.9;
+  }
+  .future-label {
+    display: inline-block; padding: 2px 10px; border-radius: 20px;
+    font-size: 0.72rem; font-weight: 700; margin-bottom: 8px;
+  }
+  .future-likely { background: rgba(5,150,105,0.2); color: var(--accent); border: 1px solid rgba(5,150,105,0.3); }
+  .future-possible { background: rgba(37,99,235,0.2); color: var(--info); border: 1px solid rgba(37,99,235,0.3); }
+  .future-speculative { background: rgba(124,58,237,0.2); color: var(--secondary); border: 1px solid rgba(124,58,237,0.3); }
+
+  .highlight-box { background: var(--bg-card); border: 2px solid var(--primary); border-radius: 12px; padding: 22px; margin: 18px 0; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 20px; }
+  }
+  html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <a class="back-link" href="index.html">← 基本ガイドに戻る</a>
+  <h2>アップデート履歴</h2>
+  <div class="nav-section">公式情報</div>
+  <a href="#official-sources">公式情報の確認方法</a>
+  <div class="nav-section">モデルの進化</div>
+  <a href="#model-history">Claude モデルの歴史</a>
+  <a href="#current-models">現在のモデル一覧</a>
+  <a href="#model-comparison">モデル比較表</a>
+  <a href="#pricing">料金プラン</a>
+  <a href="#api-pricing">API従量課金</a>
+  <a href="#cost-tips">コスト節約テクニック</a>
+  <div class="nav-section">Claude Code の進化</div>
+  <a href="#cc-timeline">アップデート年表</a>
+  <a href="#latest-updates">最新アップデート詳細</a>
+  <a href="#feature-history">機能追加の歴史</a>
+  <div class="nav-section">最新 & 未来</div>
+  <a href="#whats-new">今できるようになったこと</a>
+  <a href="#tips-master">マスターへの道</a>
+  <a href="#future">今後の展望</a>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="hero">
+  <h1>Claude Code <span>進化の全記録</span></h1>
+  <p>モデルの歴史 / アップデート履歴 / 最新機能 / 今後の展望</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- 公式情報の確認方法 -->
+<!-- ============================================================ -->
+<section id="official-sources">
+  <h2 class="section-title">公式情報はどこで確認できる？</h2>
+
+  <div class="card-grid">
+    <div class="card-mini" style="border-left: 3px solid var(--danger);">
+      <h4 style="margin-top:0;">Claude Code チェンジログ</h4>
+      <p style="font-size:0.88rem;">バージョンごとの変更内容</p>
+      <div class="code-block" style="font-size:0.82rem;"><span class="comment"># 公式ドキュメント</span>
+<span class="string">https://docs.anthropic.com/en/docs/claude-code/changelog</span>
+
+<span class="comment"># GitHub Releases</span>
+<span class="string">https://github.com/anthropics/claude-code/releases</span></div>
+    </div>
+    <div class="card-mini" style="border-left: 3px solid var(--primary);">
+      <h4 style="margin-top:0;">Anthropic 公式ブログ</h4>
+      <p style="font-size:0.88rem;">新モデル・新機能の発表</p>
+      <div class="code-block" style="font-size:0.82rem;"><span class="string">https://www.anthropic.com/news</span></div>
+    </div>
+    <div class="card-mini" style="border-left: 3px solid var(--secondary);">
+      <h4 style="margin-top:0;">Claude Code ドキュメント</h4>
+      <p style="font-size:0.88rem;">機能の使い方・設定方法</p>
+      <div class="code-block" style="font-size:0.82rem;"><span class="string">https://docs.anthropic.com/en/docs/claude-code</span></div>
+    </div>
+    <div class="card-mini" style="border-left: 3px solid var(--accent);">
+      <h4 style="margin-top:0;">バージョン確認方法</h4>
+      <p style="font-size:0.88rem;">ターミナルで確認</p>
+      <div class="code-block" style="font-size:0.82rem;"><span class="comment"># 現在のバージョン</span>
+$ claude --version
+
+<span class="comment"># アップデート</span>
+$ npm update -g @anthropic-ai/claude-code</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- Claude モデルの歴史 -->
+<!-- ============================================================ -->
+<section id="model-history">
+  <h2 class="section-title">Claude モデルの歴史</h2>
+
+  <p>Claude は Anthropic 社が開発するAIモデルです。世代を重ねるごとに劇的に進化してきました。</p>
+
+  <div class="timeline">
+    <!-- Claude 1 -->
+    <div class="tl-item">
+      <div class="tl-dot blue"></div>
+      <div class="tl-date">2023年3月</div>
+      <div class="tl-title">Claude 1 — はじまり</div>
+      <div class="tl-content">
+        <p>Anthropic初の一般公開モデル。テキストのみ対応。安全性を重視した設計思想（Constitutional AI）が特徴。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">テキストのみ</span>
+          <span class="tl-tag">Constitutional AI</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claude 2 -->
+    <div class="tl-item">
+      <div class="tl-dot green"></div>
+      <div class="tl-date">2023年7月</div>
+      <div class="tl-title">Claude 2 — 大幅な性能向上</div>
+      <div class="tl-content">
+        <p>コーディング能力と推論力が大幅向上。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">コーディング力UP</span>
+          <span class="tl-tag">推論力向上</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claude 2.1 -->
+    <div class="tl-item">
+      <div class="tl-dot green"></div>
+      <div class="tl-date">2023年11月</div>
+      <div class="tl-title">Claude 2.1 — 200Kコンテキスト</div>
+      <div class="tl-content">
+        <p>コンテキストウィンドウが200Kトークンに拡張。長い文書を一度に処理可能に。Tool Use（関数呼び出し）も追加。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">200K コンテキスト</span>
+          <span class="tl-tag">Tool Use</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claude 3 -->
+    <div class="tl-item">
+      <div class="tl-dot purple"></div>
+      <div class="tl-date">2024年3月</div>
+      <div class="tl-title">Claude 3 ファミリー — 3モデル体制の誕生</div>
+      <div class="tl-content">
+        <p>初めて<strong>Opus / Sonnet / Haiku</strong>の3段階モデル体制に。<strong>画像理解（マルチモーダル）</strong>が初搭載。</p>
+        <table style="margin-top:8px;">
+          <tr><th>モデル</th><th>特徴</th></tr>
+          <tr><td>Opus</td><td>最高性能。複雑なタスク向け。</td></tr>
+          <tr><td>Sonnet</td><td>バランス型。速度と性能の両立。</td></tr>
+          <tr><td>Haiku</td><td>高速・低コスト。軽量タスク。</td></tr>
+        </table>
+        <div class="tl-tags">
+          <span class="tl-tag">マルチモーダル</span>
+          <span class="tl-tag">3モデル体制</span>
+          <span class="tl-tag">画像理解</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claude 3.5 Sonnet -->
+    <div class="tl-item">
+      <div class="tl-dot orange"></div>
+      <div class="tl-date">2024年6月</div>
+      <div class="tl-title">Claude 3.5 Sonnet — コーディング革命</div>
+      <div class="tl-content">
+        <p>コーディング能力が飛躍的に向上。Opus 3を上回る性能をSonnetクラスで実現。<strong>Claude Code の原型</strong>となるCLI能力が形成。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">コーディング飛躍</span>
+          <span class="tl-tag">Claude Code 登場</span>
+          <span class="tl-tag">Artifacts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claude 3.5 Sonnet v2 + Haiku -->
+    <div class="tl-item">
+      <div class="tl-dot orange"></div>
+      <div class="tl-date">2024年10月</div>
+      <div class="tl-title">Claude 3.5 Sonnet v2 + Computer Use</div>
+      <div class="tl-content">
+        <p>Sonnet がさらに進化。<strong>Computer Use</strong>（画面を見てマウス・キーボード操作するAI）が初公開。Claude Codeの機能が充実し始める。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">Computer Use</span>
+          <span class="tl-tag">エージェント能力</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claude 4 -->
+    <div class="tl-item">
+      <div class="tl-dot red"></div>
+      <div class="tl-date">2025年前半</div>
+      <div class="tl-title">Claude 4 ファミリー — 次世代</div>
+      <div class="tl-content">
+        <p>Claude 4 Opus / Sonnet がリリース。<strong>Extended Thinking（拡張思考）</strong>が導入され、複雑な問題を段階的に深く考えられるように。Claude Code がプロ向けツールとして本格化。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">Extended Thinking</span>
+          <span class="tl-tag">Skills</span>
+          <span class="tl-tag">Hooks</span>
+          <span class="tl-tag">MCP統合</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claude 4.5/4.6 -->
+    <div class="tl-item">
+      <div class="tl-dot red"></div>
+      <div class="tl-date">2025年後半 〜 2026年</div>
+      <div class="tl-title">Claude 4.5 / 4.6 — 現在のフロンティア</div>
+      <div class="tl-content">
+        <p><strong>Claude Opus 4.6</strong> が最新最高性能モデル。<strong>Claude Sonnet 4.6</strong> はバランス型の最新版。1Mトークンコンテキスト対応（Sonnet）。Claude Code v2.1 系と連携。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">Opus 4.6</span>
+          <span class="tl-tag">Sonnet 4.6</span>
+          <span class="tl-tag">1Mコンテキスト</span>
+          <span class="tl-tag">Auto Memory</span>
+          <span class="tl-tag">Agent Teams</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 現在のモデル一覧 -->
+<!-- ============================================================ -->
+<section id="current-models">
+  <h2 class="section-title">現在のモデル一覧</h2>
+
+  <div class="model-card opus">
+    <div class="model-header">
+      <div class="model-name">Claude Opus 4.6</div>
+      <div class="model-id">claude-opus-4-6</div>
+    </div>
+    <p style="font-size:0.9rem;">最高性能のフラッグシップモデル。最も複雑なタスク、深い推論、大規模プロジェクトに最適。<strong>あなたが今使っているモデル。</strong></p>
+    <div class="meter">
+      <div class="meter-label">知性・推論力</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:100%; background: var(--danger);"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label">コーディング能力</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:98%; background: var(--danger);"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label">速度</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:55%; background: var(--primary);"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label">コスト効率</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:35%; background: var(--primary);"></div></div>
+    </div>
+  </div>
+
+  <div class="model-card sonnet">
+    <div class="model-header">
+      <div class="model-name">Claude Sonnet 4.6</div>
+      <div class="model-id">claude-sonnet-4-6</div>
+    </div>
+    <p style="font-size:0.9rem;">速度と性能のバランスが最も良いモデル。日常的な開発のメインモデルとして最適。<strong>1Mトークンコンテキスト対応。</strong></p>
+    <div class="meter">
+      <div class="meter-label">知性・推論力</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:88%; background: var(--primary);"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label">コーディング能力</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:92%; background: var(--primary);"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label">速度</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:82%; background: var(--accent);"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label">コスト効率</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:75%; background: var(--accent);"></div></div>
+    </div>
+  </div>
+
+  <div class="model-card haiku">
+    <div class="model-header">
+      <div class="model-name">Claude Haiku 4.5</div>
+      <div class="model-id">claude-haiku-4-5</div>
+    </div>
+    <p style="font-size:0.9rem;">最も高速・低コストなモデル。軽量タスク、大量処理、サブエージェント用に最適。</p>
+    <div class="meter">
+      <div class="meter-label">知性・推論力</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:65%; background: var(--accent);"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label">コーディング能力</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:70%; background: var(--accent);"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label">速度</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:98%; background: var(--accent);"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label">コスト効率</div>
+      <div class="meter-bar"><div class="meter-fill" style="width:95%; background: var(--accent);"></div></div>
+    </div>
+  </div>
+
+  <h3>特殊モード</h3>
+  <table>
+    <tr><th>エイリアス</th><th>動作</th><th>用途</th></tr>
+    <tr>
+      <td><code>sonnet[1m]</code></td>
+      <td>Sonnet 4.6 + 1Mトークンコンテキスト</td>
+      <td>超大規模コードベースの分析</td>
+    </tr>
+    <tr>
+      <td><code>opusplan</code></td>
+      <td>計画時=Opus、実行時=Sonnet</td>
+      <td>高品質な設計 + 高速な実装</td>
+    </tr>
+    <tr>
+      <td><code>/fast</code></td>
+      <td>同じモデルの高速出力モード</td>
+      <td>素早い応答が必要なとき</td>
+    </tr>
+  </table>
+</section>
+
+<!-- ============================================================ -->
+<!-- モデル比較表 -->
+<!-- ============================================================ -->
+<section id="model-comparison">
+  <h2 class="section-title">モデル比較表 — どれを使うべき？</h2>
+
+  <table>
+    <tr><th>場面</th><th>推奨モデル</th><th>理由</th></tr>
+    <tr><td>初めてのプロジェクト作成</td><td>Sonnet 4.6</td><td>速くて十分賢い</td></tr>
+    <tr><td>複雑なアーキテクチャ設計</td><td>Opus 4.6</td><td>深い推論力が必要</td></tr>
+    <tr><td>大規模リファクタリング</td><td>opusplan</td><td>計画はOpus、実装はSonnet</td></tr>
+    <tr><td>簡単なバグ修正</td><td>Sonnet 4.6 (/fast)</td><td>速度重視</td></tr>
+    <tr><td>大量の定型作業</td><td>Haiku 4.5</td><td>コスト効率</td></tr>
+    <tr><td>巨大なコードベース分析</td><td>sonnet[1m]</td><td>1Mコンテキスト</td></tr>
+  </table>
+
+  <div class="tip">
+    <div class="tip-title">Claude Code でのモデル切り替え</div>
+    <div class="code-block" style="font-size:0.85rem;"><span class="comment"># settings.json で設定</span>
+{ <span class="key">"model"</span>: <span class="string">"claude-sonnet-4-6"</span> }
+
+<span class="comment"># 起動時に指定</span>
+$ claude <span class="keyword">--model</span> opus
+
+<span class="comment"># セッション中に切り替え</span>
+/model sonnet</div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 料金プラン -->
+<!-- ============================================================ -->
+<section id="pricing">
+  <h2 class="section-title">料金プラン（2026年3月時点）</h2>
+
+  <p style="font-size:0.88rem; color:var(--text-muted);">為替レート: 1 USD = 約 150円 で換算（2026年3月4日時点の実勢は約157円。分かりやすさのため150円で計算）</p>
+
+  <h3>Claude Code の2つの使い方</h3>
+  <div class="diagram">
+    <div class="diagram-title">どちらかを選ぶ</div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px;">
+      <div class="card" style="border:2px solid var(--primary); margin:0;">
+        <h4 style="margin-top:0; color:var(--primary);">方法1: サブスクリプション（定額制）</h4>
+        <p style="font-size:0.88rem;">月額固定で使い放題（上限あり）。個人の開発者・学習者におすすめ。Claude.com のアカウントでログインするだけ。</p>
+      </div>
+      <div class="card" style="border:2px solid var(--secondary); margin:0;">
+        <h4 style="margin-top:0; color:var(--secondary);">方法2: API従量課金（使った分だけ）</h4>
+        <p style="font-size:0.88rem;">トークン数に応じて課金。大量に使うプロ・企業向け。Anthropic Console でAPIキーを発行して使用。</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>サブスクリプションプラン比較</h3>
+  <table>
+    <tr>
+      <th>プラン</th>
+      <th>月額（USD）</th>
+      <th>月額（円換算）</th>
+      <th>使えるモデル</th>
+      <th>使用量</th>
+      <th>おすすめ</th>
+    </tr>
+    <tr>
+      <td><strong>Free</strong></td>
+      <td>$0</td>
+      <td>無料</td>
+      <td>Sonnet 4.6</td>
+      <td>少量</td>
+      <td>お試し</td>
+    </tr>
+    <tr>
+      <td><strong>Pro</strong></td>
+      <td>$20/月</td>
+      <td>約 3,000円</td>
+      <td>Sonnet 4.6<br>Opus 4.6</td>
+      <td>Freeの5倍</td>
+      <td>学習・個人開発</td>
+    </tr>
+    <tr style="background: rgba(217,119,6,0.1);">
+      <td><strong>Max 5x</strong></td>
+      <td>$100/月</td>
+      <td>約 15,000円</td>
+      <td>Sonnet 4.6<br>Opus 4.6<br>1Mコンテキスト</td>
+      <td>Proの5倍</td>
+      <td>本格的な開発者</td>
+    </tr>
+    <tr style="background: rgba(220,38,38,0.1);">
+      <td><strong>Max 20x</strong></td>
+      <td>$200/月</td>
+      <td>約 30,000円</td>
+      <td>Sonnet 4.6<br>Opus 4.6<br>1Mコンテキスト</td>
+      <td>Proの20倍</td>
+      <td>ヘビーユーザー</td>
+    </tr>
+    <tr>
+      <td><strong>Team</strong></td>
+      <td>$25/人/月</td>
+      <td>約 3,750円/人</td>
+      <td>Pro相当</td>
+      <td>Proの2倍</td>
+      <td>チーム開発</td>
+    </tr>
+    <tr>
+      <td><strong>Enterprise</strong></td>
+      <td>要問合せ</td>
+      <td>要問合せ</td>
+      <td>全モデル</td>
+      <td>カスタム</td>
+      <td>大企業</td>
+    </tr>
+  </table>
+
+  <div class="info">
+    <div class="info-title">初心者へのおすすめ</div>
+    <p><strong>まずは Free で試す → Pro ($20/月) に移行</strong>がおすすめ。Pro でも Opus 4.6 が使えるので、学習・個人開発には十分です。Claude Code を1日中使うような本格開発をするなら Max $100 を検討。</p>
+  </div>
+
+  <h3>各プランの使用量イメージ</h3>
+  <div class="diagram">
+    <div class="diagram-title">5時間ローリングウィンドウでの目安メッセージ数</div>
+    <table>
+      <tr><th>プラン</th><th>5時間あたりのメッセージ数（目安）</th><th>1日の作業量イメージ</th></tr>
+      <tr><td>Free</td><td>約 10〜20 メッセージ</td><td>ちょっとした質問・お試し</td></tr>
+      <tr><td>Pro ($20)</td><td>約 45 メッセージ</td><td>2〜3時間の集中開発</td></tr>
+      <tr><td>Max 5x ($100)</td><td>約 225 メッセージ</td><td>半日〜1日の開発</td></tr>
+      <tr><td>Max 20x ($200)</td><td>約 900 メッセージ</td><td>1日中フルに開発</td></tr>
+    </table>
+    <p style="font-size:0.82rem; color:var(--text-muted); margin-top:8px;">※ メッセージの長さ・複雑さにより変動します。Opus は Sonnet より消費が大きいです。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- API従量課金 -->
+<!-- ============================================================ -->
+<section id="api-pricing">
+  <h2 class="section-title">API 従量課金（使った分だけ）</h2>
+
+  <p>APIキーを使ってClaude Codeを利用する場合、<strong>トークン</strong>（文字量の単位）ごとに課金されます。</p>
+
+  <div class="info">
+    <div class="info-title">トークンとは？</div>
+    <p>AIが処理するテキストの単位。日本語の場合、<strong>1文字 ≒ 1〜2トークン</strong>程度。英語は1単語 ≒ 1トークン。「100万トークン（1MTok）」は日本語で約50万〜100万文字分です。</p>
+  </div>
+
+  <h3>モデル別の API 料金</h3>
+  <table>
+    <tr>
+      <th>モデル</th>
+      <th colspan="2">入力（Input）<br><span style="font-size:0.75rem;">あなたの指示 + コード</span></th>
+      <th colspan="2">出力（Output）<br><span style="font-size:0.75rem;">Claudeの応答</span></th>
+    </tr>
+    <tr>
+      <th></th>
+      <th>$/1M トークン</th>
+      <th>円/1M トークン</th>
+      <th>$/1M トークン</th>
+      <th>円/1M トークン</th>
+    </tr>
+    <tr style="background: rgba(220,38,38,0.08);">
+      <td><strong>Opus 4.6</strong><br><span style="font-size:0.78rem;">最高性能</span></td>
+      <td>$5.00</td>
+      <td>約 750円</td>
+      <td>$25.00</td>
+      <td>約 3,750円</td>
+    </tr>
+    <tr style="background: rgba(217,119,6,0.08);">
+      <td><strong>Sonnet 4.6</strong><br><span style="font-size:0.78rem;">バランス型</span></td>
+      <td>$3.00</td>
+      <td>約 450円</td>
+      <td>$15.00</td>
+      <td>約 2,250円</td>
+    </tr>
+    <tr style="background: rgba(5,150,105,0.08);">
+      <td><strong>Haiku 4.5</strong><br><span style="font-size:0.78rem;">高速・低コスト</span></td>
+      <td>$1.00</td>
+      <td>約 150円</td>
+      <td>$5.00</td>
+      <td>約 750円</td>
+    </tr>
+  </table>
+
+  <div class="warning">
+    <div class="warning-title">長文コンテキストの追加料金</div>
+    <p>Sonnet 4.6 で入力が <strong>200Kトークンを超える</strong>場合、超過分は <strong>$6/1MTok</strong>（通常の2倍）になります。出力も $22.50/1MTok に上がります。</p>
+  </div>
+
+  <h3>実際にいくらかかる？ 具体例</h3>
+  <div class="diagram">
+    <div class="diagram-title">Sonnet 4.6 での利用コスト例</div>
+    <table>
+      <tr><th>作業内容</th><th>入力トークン</th><th>出力トークン</th><th>コスト（USD）</th><th>コスト（円）</th></tr>
+      <tr>
+        <td>簡単な質問1回</td>
+        <td>~1,000</td>
+        <td>~500</td>
+        <td>$0.01</td>
+        <td>約 1.5円</td>
+      </tr>
+      <tr>
+        <td>コンポーネント1つ作成</td>
+        <td>~5,000</td>
+        <td>~3,000</td>
+        <td>$0.06</td>
+        <td>約 9円</td>
+      </tr>
+      <tr>
+        <td>ページ全体の作成</td>
+        <td>~20,000</td>
+        <td>~15,000</td>
+        <td>$0.29</td>
+        <td>約 43円</td>
+      </tr>
+      <tr>
+        <td>1日の集中開発セッション</td>
+        <td>~500,000</td>
+        <td>~300,000</td>
+        <td>$6.00</td>
+        <td>約 900円</td>
+      </tr>
+      <tr>
+        <td>1ヶ月のヘビー利用</td>
+        <td>~10M</td>
+        <td>~5M</td>
+        <td>$105</td>
+        <td>約 15,750円</td>
+      </tr>
+    </table>
+    <p style="font-size:0.82rem; color:var(--text-muted); margin-top:8px;">※ Claude Code はファイル読み込み等でもトークンを消費するため、実際はこれより多くなる傾向があります。</p>
+  </div>
+
+  <h3>サブスク vs API — どちらがお得？</h3>
+  <div class="diagram">
+    <div class="diagram-title">コスト比較判断フロー</div>
+    <table>
+      <tr><th>あなたの使い方</th><th>月額API相当</th><th>おすすめ</th><th>理由</th></tr>
+      <tr>
+        <td>たまに使う程度</td>
+        <td>〜$20未満</td>
+        <td><strong>Pro ($20)</strong></td>
+        <td>定額で安心</td>
+      </tr>
+      <tr>
+        <td>毎日数時間使う</td>
+        <td>$50〜$150</td>
+        <td><strong>Max 5x ($100)</strong></td>
+        <td>APIより安くなる</td>
+      </tr>
+      <tr>
+        <td>1日中使う</td>
+        <td>$200以上</td>
+        <td><strong>Max 20x ($200)</strong></td>
+        <td>圧倒的にお得</td>
+      </tr>
+      <tr>
+        <td>チーム開発・CI/CD統合</td>
+        <td>様々</td>
+        <td><strong>API</strong></td>
+        <td>柔軟な制御が必要</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- コスト節約テクニック -->
+<!-- ============================================================ -->
+<section id="cost-tips">
+  <h2 class="section-title">コスト節約テクニック</h2>
+
+  <div class="card-grid">
+    <div class="card-mini" style="border-left:3px solid var(--accent);">
+      <h4 style="margin-top:0;">1. /compact を活用</h4>
+      <p style="font-size:0.88rem;">長い会話は <code>/compact</code> で圧縮。コンテキストが短くなり、入力トークン数が減ります。APIの場合は直接コスト削減に。</p>
+    </div>
+    <div class="card-mini" style="border-left:3px solid var(--accent);">
+      <h4 style="margin-top:0;">2. Sonnet をメインに</h4>
+      <p style="font-size:0.88rem;">日常的な開発は Sonnet 4.6 で十分。Opus は複雑な設計時だけ使う（<code>opusplan</code>モード推奨）。</p>
+    </div>
+    <div class="card-mini" style="border-left:3px solid var(--accent);">
+      <h4 style="margin-top:0;">3. Haiku をサブに</h4>
+      <p style="font-size:0.88rem;">定型的な作業（リネーム、フォーマット等）は Haiku で。Opusの1/5のコスト。</p>
+    </div>
+    <div class="card-mini" style="border-left:3px solid var(--accent);">
+      <h4 style="margin-top:0;">4. CLAUDE.md で無駄を減らす</h4>
+      <p style="font-size:0.88rem;">CLAUDE.md にプロジェクト情報を書いておくと、毎回「これはどんなプロジェクト？」と聞かなくて済む = トークン節約。</p>
+    </div>
+    <div class="card-mini" style="border-left:3px solid var(--accent);">
+      <h4 style="margin-top:0;">5. Batch API（API利用時）</h4>
+      <p style="font-size:0.88rem;">APIの場合、Batch API を使うと <strong>50%オフ</strong>。大量処理に最適。</p>
+    </div>
+    <div class="card-mini" style="border-left:3px solid var(--accent);">
+      <h4 style="margin-top:0;">6. Prompt Caching（API）</h4>
+      <p style="font-size:0.88rem;">同じシステムプロンプトを使い回す場合、キャッシュで <strong>入力コスト最大90%削減</strong>。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-title">初心者への結論</div>
+    <p><strong>Pro プラン ($20/月 ≒ 3,000円/月) から始めるのが最もおすすめ</strong>です。Claude Code の学習にも開発にも十分な量を使えます。使い込んで足りなくなったら Max $100 に上げましょう。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- Claude Code アップデート年表 -->
+<!-- ============================================================ -->
+<section id="cc-timeline">
+  <h2 class="section-title">Claude Code アップデート年表</h2>
+
+  <p>現在の最新バージョン: <strong>v2.1.66</strong>（2026年3月4日時点）</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot blue"></div>
+      <div class="tl-date">2024年 — 誕生期</div>
+      <div class="tl-title">Claude Code v1.x — 初期リリース</div>
+      <div class="tl-content">
+        <p>CLI としてのコーディングアシスタントが誕生。基本的なファイル操作、Bash実行、Git連携が実装。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">ファイル読み書き</span>
+          <span class="tl-tag">Bash実行</span>
+          <span class="tl-tag">Git連携</span>
+          <span class="tl-tag">CLAUDE.md</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot green"></div>
+      <div class="tl-date">2025年前半</div>
+      <div class="tl-title">Claude Code v2.0 — 大進化</div>
+      <div class="tl-content">
+        <p>Skills、Hooks、MCP統合など拡張機能が本格導入。プロジェクトカスタマイズが可能に。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">Skills</span>
+          <span class="tl-tag">Hooks</span>
+          <span class="tl-tag">MCP サーバー</span>
+          <span class="tl-tag">Rules</span>
+          <span class="tl-tag">Permissions</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot purple"></div>
+      <div class="tl-date">2025年後半</div>
+      <div class="tl-title">v2.1.45 — 新モデル対応</div>
+      <div class="tl-content">
+        <p><strong>Claude Sonnet 4.6</strong> サポート。1Mトークンコンテキスト対応。スピナーカスタマイズ。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">Sonnet 4.6</span>
+          <span class="tl-tag">1M コンテキスト</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot orange"></div>
+      <div class="tl-date">2025年後半</div>
+      <div class="tl-title">v2.1.49 — エージェント並列化</div>
+      <div class="tl-content">
+        <p><strong>Worktree 分離</strong>でサブエージェントが独立した作業コピーで並列作業可能に。バックグラウンドエージェントも追加。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">Worktree 分離</span>
+          <span class="tl-tag">バックグラウンドエージェント</span>
+          <span class="tl-tag">並列作業</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot orange"></div>
+      <div class="tl-date">2025年後半</div>
+      <div class="tl-title">v2.1.51 — リモート制御 & エンタープライズ</div>
+      <div class="tl-content">
+        <p><code>claude remote-control</code> コマンド追加。マネージド設定（macOS plist / Windows Registry）対応で企業利用が本格化。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">Remote Control</span>
+          <span class="tl-tag">マネージド設定</span>
+          <span class="tl-tag">カスタム npm レジストリ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot red"></div>
+      <div class="tl-date">2026年2月26日</div>
+      <div class="tl-title">v2.1.59 — Auto Memory 登場 <span class="badge badge-new">NEW</span></div>
+      <div class="tl-content">
+        <p><strong>Auto Memory</strong> が正式リリース。Claude がセッション間で学習内容を自動保存。<code>/copy</code> コマンド追加でコードブロックの選択コピーが可能に。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">Auto Memory</span>
+          <span class="tl-tag">/copy コマンド</span>
+          <span class="tl-tag">マルチエージェントメモリ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot red"></div>
+      <div class="tl-date">2026年2月28日</div>
+      <div class="tl-title">v2.1.63 — 大型機能追加 <span class="badge badge-new">NEW</span></div>
+      <div class="tl-content">
+        <p><strong>/simplify</strong>（コード品質レビュー）、<strong>/batch</strong>（大規模並行変更）、HTTP Hooks、OAuth改善など多数の新機能。</p>
+        <div class="tl-tags">
+          <span class="tl-tag">/simplify</span>
+          <span class="tl-tag">/batch</span>
+          <span class="tl-tag">HTTP Hooks</span>
+          <span class="tl-tag">OAuth改善</span>
+          <span class="tl-tag">メモリリーク修正</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot red"></div>
+      <div class="tl-date">2026年3月4日（現在）</div>
+      <div class="tl-title">v2.1.66 — 最新版 <span class="badge badge-new">LATEST</span></div>
+      <div class="tl-content">
+        <p>安定性の改善、バグ修正。v2.1.63 で追加された機能の安定化。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 最新アップデート詳細 -->
+<!-- ============================================================ -->
+<section id="latest-updates">
+  <h2 class="section-title">最新アップデートで何ができるようになった？</h2>
+
+  <div class="card" style="border: 2px solid var(--danger);">
+    <h3 style="margin-top:0; color:var(--danger);">2026年2〜3月の注目新機能</h3>
+
+    <h4>1. Auto Memory（自動記憶）</h4>
+    <p>Claude がセッションを超えて学習。「前回のセッションで教えたこと」を自動的に覚えている。</p>
+    <div class="code-block"><span class="comment"># あなたが言うだけ:</span>
+<span class="string">「今後テストは vitest を使って」</span>
+<span class="comment">→ 次のセッションでも vitest を使ってテストを書いてくれる</span>
+
+<span class="string">「コメントは日本語で書いて」</span>
+<span class="comment">→ 記憶され、以降のセッションでも日本語コメント</span></div>
+
+    <h4>2. /simplify コマンド</h4>
+    <p>変更したコードを自動レビュー。重複・非効率・品質問題を見つけて修正提案。</p>
+    <div class="code-block"><span class="comment"># コード変更後に:</span>
+<span class="string">/simplify</span>
+<span class="comment">→ 「この関数は2箇所で同じロジック。共通化できます」</span>
+<span class="comment">→ 「このループはfilter+mapに置き換えられます」</span></div>
+
+    <h4>3. /batch コマンド</h4>
+    <p>大規模変更を並列で実行。複数ファイルの一括リファクタリングに最適。</p>
+    <div class="code-block"><span class="string">/batch すべてのコンポーネントに PropTypes を追加して</span>
+<span class="comment">→ 複数のサブエージェントが並列で各ファイルを処理</span></div>
+
+    <h4>4. /copy コマンド</h4>
+    <p>会話中のコードブロックをインタラクティブに選択してクリップボードにコピー。</p>
+
+    <h4>5. HTTP Hooks</h4>
+    <p>シェルスクリプトだけでなく、外部APIにHTTPリクエストを送れるHookが追加。Slack通知やCI/CD連携が簡単に。</p>
+
+    <h4>6. Worktree 分離エージェント</h4>
+    <p>サブエージェントが独立したGitワークツリーで作業。メインのコードを壊さずに並列で実験的な変更が可能。</p>
+    <div class="code-block"><span class="string">「この機能を2つのアプローチで試して。
+それぞれ別のworktreeで実装して比較して。」</span>
+<span class="comment">→ 2つのサブエージェントがそれぞれ別コピーで同時に実装</span></div>
+
+    <h4>7. Agent Teams（エージェントチーム）</h4>
+    <p>複数のClaude Codeエージェントがチームとして協調作業。フロントとバックを同時に開発。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 機能追加の歴史 -->
+<!-- ============================================================ -->
+<section id="feature-history">
+  <h2 class="section-title">機能追加の歴史マップ</h2>
+
+  <div class="diagram">
+    <div class="diagram-title">機能の実装時期</div>
+    <table>
+      <tr><th>機能</th><th>実装時期</th><th>バージョン</th><th>重要度</th></tr>
+      <tr><td>ファイル読み書き・Bash実行</td><td>初期</td><td>v1.x</td><td>基盤</td></tr>
+      <tr><td>CLAUDE.md</td><td>初期</td><td>v1.x</td><td>基盤</td></tr>
+      <tr><td>Git / GitHub 連携</td><td>初期</td><td>v1.x</td><td>基盤</td></tr>
+      <tr><td>Skills（スキル拡張）</td><td>2025年前半</td><td>v2.0</td><td>高</td></tr>
+      <tr><td>Hooks（イベント自動化）</td><td>2025年前半</td><td>v2.0</td><td>高</td></tr>
+      <tr><td>MCP サーバー統合</td><td>2025年前半</td><td>v2.0</td><td>高</td></tr>
+      <tr><td>Rules（条件付きルール）</td><td>2025年前半</td><td>v2.0</td><td>中</td></tr>
+      <tr><td>Permissions（権限管理）</td><td>2025年前半</td><td>v2.0</td><td>中</td></tr>
+      <tr><td>サブエージェント</td><td>2025年</td><td>v2.1.x</td><td>高</td></tr>
+      <tr><td>Worktree 分離</td><td>2025年後半</td><td>v2.1.49</td><td>高</td></tr>
+      <tr><td>Remote Control</td><td>2025年後半</td><td>v2.1.51</td><td>中</td></tr>
+      <tr><td>Sonnet 4.6 / 1M コンテキスト</td><td>2025年後半</td><td>v2.1.45</td><td>高</td></tr>
+      <tr><td><strong>Auto Memory</strong></td><td><strong>2026年2月</strong></td><td><strong>v2.1.59</strong></td><td><strong>非常に高</strong></td></tr>
+      <tr><td><strong>/simplify, /batch</strong></td><td><strong>2026年2月</strong></td><td><strong>v2.1.63</strong></td><td><strong>高</strong></td></tr>
+      <tr><td><strong>HTTP Hooks</strong></td><td><strong>2026年2月</strong></td><td><strong>v2.1.63</strong></td><td><strong>中</strong></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- マスターへの道 -->
+<!-- ============================================================ -->
+<section id="whats-new">
+  <h2 class="section-title">今すぐ活用すべき最新機能</h2>
+
+  <div class="highlight-box">
+    <h3 style="margin-top:0; color:var(--primary);">クロードマスターになるために押さえるべき最新機能 TOP 7</h3>
+
+    <div class="card" style="margin-top:15px;">
+      <h4 style="margin-top:0;">1. Auto Memory を活用する</h4>
+      <p style="font-size:0.9rem;">「覚えて」と言うだけで、次のセッションで活かされます。</p>
+      <div class="code-block" style="font-size:0.85rem;"><span class="string">「コンポーネントは必ず export default にして。覚えて。」</span>
+<span class="string">「テストファイルは __tests__ フォルダに置いて。覚えて。」</span>
+<span class="string">「CSSクラス名はBEM記法で。覚えて。」</span></div>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-top:0;">2. /simplify でコード品質を保つ</h4>
+      <p style="font-size:0.9rem;">機能実装後に毎回 <code>/simplify</code> を実行。プロのコードレビューを自動化。</p>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-top:0;">3. /batch で大規模変更を一気に</h4>
+      <p style="font-size:0.9rem;">「全ファイルのimportパスを変更して」のような作業を並列処理。</p>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-top:0;">4. Worktree で安全に実験</h4>
+      <p style="font-size:0.9rem;">「ワークツリーで試して」と言えば、メインコードを壊さず実験的実装ができる。</p>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-top:0;">5. opusplan モードを使い分ける</h4>
+      <p style="font-size:0.9rem;">設計はOpusの深い思考力、実装はSonnetの速度。ハイブリッドモードで最高効率。</p>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-top:0;">6. カスタムスキルを自作する</h4>
+      <p style="font-size:0.9rem;">自分のプロジェクト特有のワークフローを <code>/my-skill</code> で一発実行。</p>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-top:0;">7. Hooks で自動化する</h4>
+      <p style="font-size:0.9rem;">ファイル保存→自動整形、コミット前→テスト実行、セッション開始→状況表示。手間を自動化。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- マスターへの道 -->
+<!-- ============================================================ -->
+<section id="tips-master">
+  <h2 class="section-title">クロードマスターへの道</h2>
+
+  <div class="diagram">
+    <div class="diagram-title">レベルアップロードマップ</div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+
+      <div class="card" style="border-left:4px solid var(--accent);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 style="margin:0; color:var(--accent);">Lv.1 ビギナー（今ここ）</h4>
+          <span style="font-size:0.8rem; color:var(--text-muted);">1〜2週間</span>
+        </div>
+        <p style="font-size:0.88rem; margin-top:8px;">基本操作を覚える段階</p>
+        <ul style="padding-left:18px; font-size:0.88rem;">
+          <li>Claude Code の起動と基本的な対話</li>
+          <li>HTML/CSS サイトの生成</li>
+          <li>エラーの貼り付けと修正依頼</li>
+          <li>Ask Mode での安全な操作</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--info);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 style="margin:0; color:var(--info);">Lv.2 プラクティショナー</h4>
+          <span style="font-size:0.8rem; color:var(--text-muted);">1〜2ヶ月</span>
+        </div>
+        <p style="font-size:0.88rem; margin-top:8px;">実務で使える段階</p>
+        <ul style="padding-left:18px; font-size:0.88rem;">
+          <li>CLAUDE.md の活用</li>
+          <li>Git ワークフロー（/commit, PR作成）</li>
+          <li>React / Next.js プロジェクト</li>
+          <li>段階的な指示出しの習得</li>
+          <li>Auto Memory の活用</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--secondary);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 style="margin:0; color:var(--secondary);">Lv.3 アドバンスド</h4>
+          <span style="font-size:0.8rem; color:var(--text-muted);">3〜6ヶ月</span>
+        </div>
+        <p style="font-size:0.88rem; margin-top:8px;">本格的な開発が回せる段階</p>
+        <ul style="padding-left:18px; font-size:0.88rem;">
+          <li>Rules でプロジェクト規約を定義</li>
+          <li>MCP でデータベース連携</li>
+          <li>カスタムスキルの作成</li>
+          <li>フルスタック開発（フロント + バック + DB）</li>
+          <li>/simplify, /batch の活用</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--primary);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 style="margin:0; color:var(--primary);">Lv.4 マスター</h4>
+          <span style="font-size:0.8rem; color:var(--text-muted);">6ヶ月〜</span>
+        </div>
+        <p style="font-size:0.88rem; margin-top:8px;">Claude Code を自在に操る段階</p>
+        <ul style="padding-left:18px; font-size:0.88rem;">
+          <li>Hooks で開発フローを完全自動化</li>
+          <li>Worktree で並列実験</li>
+          <li>Agent Teams でマルチエージェント協調</li>
+          <li>CI/CD パイプライン統合</li>
+          <li>エンタープライズ設定（マネージド設定）</li>
+          <li>opusplan モードの最適な使い分け</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 今後の展望 -->
+<!-- ============================================================ -->
+<section id="future">
+  <h2 class="section-title">今後の展望 — Claude Code はどこへ向かう？</h2>
+
+  <p>公式に発表されていない内容を含みますが、現在の開発トレンドから予想される方向性です。</p>
+
+  <div class="future-card">
+    <span class="future-label future-likely">実現の可能性: 高</span>
+    <h4 style="margin-top:8px;">さらに賢いモデルの登場</h4>
+    <p style="font-size:0.9rem;">Claude 5 系のリリースが予想されます。コーディング能力、推論力、マルチモーダル能力のさらなる向上。Claude Code は最新モデルの能力をそのまま活かせるため、モデルが賢くなるほど Claude Code も強くなります。</p>
+  </div>
+
+  <div class="future-card">
+    <span class="future-label future-likely">実現の可能性: 高</span>
+    <h4 style="margin-top:8px;">MCP エコシステムの拡大</h4>
+    <p style="font-size:0.9rem;">Notion, Figma, Jira, Slack, AWS, GCP など、より多くのサービスがMCPサーバーを提供すると予想されます。「Figmaのデザインを読み取ってReactコンポーネントに変換」のようなワークフローが当たり前に。</p>
+  </div>
+
+  <div class="future-card">
+    <span class="future-label future-likely">実現の可能性: 高</span>
+    <h4 style="margin-top:8px;">スキルマーケットプレイスの充実</h4>
+    <p style="font-size:0.9rem;">コミュニティが作ったスキルを簡単にインストール・共有できるプラットフォーム。npm のようなスキルレジストリ。</p>
+  </div>
+
+  <div class="future-card">
+    <span class="future-label future-possible">実現の可能性: 中</span>
+    <h4 style="margin-top:8px;">より高度なマルチエージェント協調</h4>
+    <p style="font-size:0.9rem;">複数のAIエージェントが、チームメンバーのように役割分担して大規模プロジェクトを進行。「デザイナーAI」「テスターAI」「レビュワーAI」が並行作業。</p>
+  </div>
+
+  <div class="future-card">
+    <span class="future-label future-possible">実現の可能性: 中</span>
+    <h4 style="margin-top:8px;">ブラウザ・デスクトップ操作の高度化</h4>
+    <p style="font-size:0.9rem;">Computer Use 機能の進化により、「ブラウザでテストを自動実行して結果をスクリーンショットで報告」「Figmaからデザインを直接取得」のような操作がスムーズに。</p>
+  </div>
+
+  <div class="future-card">
+    <span class="future-label future-speculative">実現の可能性: 未知数</span>
+    <h4 style="margin-top:8px;">ノーコード/ローコードとの融合</h4>
+    <p style="font-size:0.9rem;">プログラミング知識がなくても、自然言語だけで本格的なアプリケーションを構築できる時代が近づいています。Claude Code がその橋渡し役に。</p>
+  </div>
+
+  <div class="warning">
+    <div class="warning-title">注意: 予想は変わる可能性があります</div>
+    <p>上記は現在のトレンドからの予想であり、Anthropic の公式ロードマップではありません。最新の公式情報は <a href="https://www.anthropic.com/news" style="color:var(--danger);">Anthropic News</a> で確認してください。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- ガイド全体リンク -->
+<!-- ============================================================ -->
+<section>
+  <h2 class="section-title">ガイド全3ページ</h2>
+  <div class="card-grid">
+    <div class="card-mini" style="border-left:3px solid var(--accent);">
+      <h4 style="margin-top:0;"><a href="index.html" style="color:var(--accent);">基本ガイド</a></h4>
+      <p style="font-size:0.85rem;">セットアップ、基本操作、HP開発、アプリ開発、Git、デバッグ、チートシート</p>
+    </div>
+    <div class="card-mini" style="border-left:3px solid var(--secondary);">
+      <h4 style="margin-top:0;"><a href="claude-code-features.html" style="color:var(--secondary);">機能詳細ガイド</a></h4>
+      <p style="font-size:0.85rem;">Skills, Hooks, Memory, Rules, Settings, Permissions, MCP の完全解説</p>
+    </div>
+    <div class="card-mini" style="border-left:3px solid var(--danger);">
+      <h4 style="margin-top:0;"><a href="claude-code-history.html" style="color:var(--danger);">アップデート履歴</a></h4>
+      <p style="font-size:0.85rem;">モデル進化、バージョン履歴、最新機能、今後の展望（このページ）</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div style="text-align:center; padding:40px 0; color:var(--text-muted); font-size:0.85rem; border-top: 1px solid var(--border); margin-top:40px;">
+  <p>Claude Code アップデート履歴 & 進化の全記録 — 作成日: 2026年3月4日</p>
+  <p><a href="index.html" style="color:var(--primary);">← 基本ガイドに戻る</a> ｜ <a href="claude-code-features.html" style="color:var(--secondary);">機能詳細ガイドへ →</a></p>
+</div>
+
+</div>
+</body>
+</html>

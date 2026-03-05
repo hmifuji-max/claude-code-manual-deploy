@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 完全ガイド - 初心者から上級者まで</title>
+<style>
+  :root {
+    --primary: #D97706;
+    --primary-light: #FEF3C7;
+    --secondary: #7C3AED;
+    --secondary-light: #EDE9FE;
+    --accent: #059669;
+    --accent-light: #D1FAE5;
+    --danger: #DC2626;
+    --danger-light: #FEE2E2;
+    --info: #2563EB;
+    --info-light: #DBEAFE;
+    --bg: #F8FAFC;
+    --bg-card: #FFFFFF;
+    --bg-card2: #F1F5F9;
+    --text: #1E293B;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+  }
+  /* ===== NAV ===== */
+  .sidebar {
+    position: fixed; top:0; left:0; width:280px; height:100vh;
+    background: #FFFFFF; border-right: 1px solid var(--border);
+    overflow-y: auto; z-index:100; padding: 20px 0;
+  }
+  .sidebar h2 {
+    padding: 0 20px 15px;
+    font-size: 1.1rem; color: var(--primary);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .sidebar a {
+    display: block; padding: 8px 20px; color: var(--text-muted);
+    text-decoration: none; font-size: 0.9rem; transition: all 0.2s;
+  }
+  .sidebar a:hover { color: var(--primary); background: rgba(217,119,6,0.1); }
+  .sidebar .nav-section {
+    font-size: 0.75rem; color: var(--primary); text-transform: uppercase;
+    padding: 15px 20px 5px; letter-spacing: 1px; font-weight: 700;
+  }
+  .main { margin-left: 280px; padding: 40px 60px; max-width: 1100px; }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 50%, #EFF6FF 100%);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 60px 50px; margin-bottom: 50px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(217,119,6,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(124,58,237,0.08) 0%, transparent 50%);
+  }
+  .hero h1 { font-size: 2.8rem; position: relative; margin-bottom: 15px; }
+  .hero h1 span { color: var(--primary); }
+  .hero p { font-size: 1.15rem; color: var(--text-muted); position: relative; max-width: 600px; margin: 0 auto; }
+
+  /* ===== SECTIONS ===== */
+  section { margin-bottom: 60px; }
+  h2.section-title {
+    font-size: 1.8rem; margin-bottom: 25px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--primary); display: inline-block;
+  }
+  h3 { font-size: 1.3rem; margin: 25px 0 15px; color: var(--primary); }
+  h4 { font-size: 1.1rem; margin: 20px 0 10px; color: var(--secondary); }
+  p { margin-bottom: 12px; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 25px; margin-bottom: 20px;
+  }
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px; margin: 20px 0;
+  }
+  .card-mini {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+  }
+  .card-mini h4 { margin-top: 0; }
+
+  /* ===== DIAGRAM BOXES ===== */
+  .diagram {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 30px; margin: 25px 0;
+    overflow-x: auto;
+  }
+  .diagram-title {
+    text-align: center; font-weight: 700; color: var(--primary);
+    margin-bottom: 20px; font-size: 1.1rem;
+  }
+  .flow {
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 10px; margin: 15px 0;
+  }
+  .flow-box {
+    background: var(--bg-card2); border: 2px solid var(--primary);
+    border-radius: 10px; padding: 12px 20px; text-align: center;
+    min-width: 120px; font-weight: 600; font-size: 0.9rem;
+  }
+  .flow-box.purple { border-color: var(--secondary); }
+  .flow-box.green { border-color: var(--accent); }
+  .flow-box.blue { border-color: var(--info); }
+  .flow-box.red { border-color: var(--danger); }
+  .flow-arrow { color: var(--text-muted); font-size: 1.5rem; }
+  .flow-arrow-down {
+    text-align: center; color: var(--text-muted);
+    font-size: 1.5rem; margin: 5px 0;
+  }
+
+  /* ===== VERTICAL FLOW ===== */
+  .vflow { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 15px 0; }
+
+  /* ===== CODE ===== */
+  .code-block {
+    background: #F6F8FA; border: 1px solid var(--border);
+    border-radius: 8px; padding: 18px 22px; margin: 15px 0;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88rem; overflow-x: auto; line-height: 1.7;
+    color: #24292f;
+  }
+  .code-block .comment { color: #6e7781; }
+  .code-block .keyword { color: #cf222e; }
+  .code-block .string { color: #0a3069; }
+  .code-block .cmd { color: #d2a8ff; }
+  .code-block .flag { color: #79c0ff; }
+  .code-block .prompt { color: #7ee787; }
+
+  /* ===== BADGES ===== */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 700; margin-right: 5px;
+  }
+  .badge-beginner { background: var(--accent-light); color: #065F46; }
+  .badge-intermediate { background: var(--info-light); color: #1E40AF; }
+  .badge-advanced { background: var(--secondary-light); color: #5B21B6; }
+  .badge-pro { background: var(--primary-light); color: #92400E; }
+
+  /* ===== TIPS ===== */
+  .tip {
+    border-left: 4px solid var(--accent); background: rgba(5,150,105,0.1);
+    padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0;
+  }
+  .tip-title { font-weight: 700; color: var(--accent); margin-bottom: 5px; }
+  .warning {
+    border-left: 4px solid var(--danger); background: rgba(220,38,38,0.1);
+    padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0;
+  }
+  .warning-title { font-weight: 700; color: var(--danger); margin-bottom: 5px; }
+  .info {
+    border-left: 4px solid var(--info); background: rgba(37,99,235,0.1);
+    padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0;
+  }
+  .info-title { font-weight: 700; color: var(--info); margin-bottom: 5px; }
+
+  /* ===== TABLE ===== */
+  table {
+    width: 100%; border-collapse: collapse; margin: 15px 0;
+    background: var(--bg-card); border-radius: 8px; overflow: hidden;
+  }
+  th { background: var(--bg-card2); padding: 12px 16px; text-align: left; font-size: 0.9rem; color: var(--primary); }
+  td { padding: 10px 16px; border-top: 1px solid var(--border); font-size: 0.9rem; }
+
+  /* ===== COMPARISON ===== */
+  .compare-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;
+  }
+  .compare-box { border-radius: 10px; padding: 20px; }
+  .compare-bad { background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.3); }
+  .compare-good { background: rgba(5,150,105,0.1); border: 1px solid rgba(5,150,105,0.3); }
+  .compare-label { font-weight: 700; margin-bottom: 10px; font-size: 0.9rem; }
+  .compare-bad .compare-label { color: var(--danger); }
+  .compare-good .compare-label { color: var(--accent); }
+
+  /* ===== ARCHITECTURE DIAGRAM ===== */
+  .arch-box {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 15px; margin: 20px 0;
+  }
+  .arch-layer {
+    grid-column: 1 / -1; background: var(--bg-card2);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 15px 20px;
+  }
+  .arch-layer-title { font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+  .arch-items { display: flex; gap: 10px; flex-wrap: wrap; }
+  .arch-item {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 14px; font-size: 0.85rem;
+  }
+
+  /* ===== STEP INDICATOR ===== */
+  .steps { counter-reset: step; margin: 20px 0; }
+  .step {
+    counter-increment: step; position: relative;
+    padding: 15px 15px 15px 65px; margin-bottom: 15px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .step::before {
+    content: counter(step);
+    position: absolute; left: 15px; top: 15px;
+    width: 35px; height: 35px; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1rem;
+  }
+  .step-title { font-weight: 700; margin-bottom: 5px; }
+
+  /* ===== SKILL TREE ===== */
+  .skill-tree { margin: 20px 0; }
+  .skill-level {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px; margin-bottom: 15px;
+    border-left: 4px solid;
+  }
+  .skill-level.lv1 { border-left-color: var(--accent); }
+  .skill-level.lv2 { border-left-color: var(--info); }
+  .skill-level.lv3 { border-left-color: var(--secondary); }
+  .skill-level.lv4 { border-left-color: var(--primary); }
+  .skill-level-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .skill-level-num {
+    font-weight: 700; font-size: 0.8rem; padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .lv1 .skill-level-num { background: var(--accent-light); color: #065F46; }
+  .lv2 .skill-level-num { background: var(--info-light); color: #1E40AF; }
+  .lv3 .skill-level-num { background: var(--secondary-light); color: #5B21B6; }
+  .lv4 .skill-level-num { background: var(--primary-light); color: #92400E; }
+  .skill-items { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-item {
+    background: var(--bg-card2); padding: 5px 12px;
+    border-radius: 6px; font-size: 0.85rem;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 20px; }
+    .hero h1 { font-size: 2rem; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+
+  /* scroll smooth */
+  html { scroll-behavior: smooth; }
+
+  /* ===== CHECKLIST ===== */
+  .checklist { list-style: none; margin: 15px 0; }
+  .checklist li { padding: 8px 0 8px 30px; position: relative; }
+  .checklist li::before {
+    content: ''; position: absolute; left: 0; top: 12px;
+    width: 18px; height: 18px; border: 2px solid var(--primary);
+    border-radius: 4px;
+  }
+
+  /* ===== ICON BOX ===== */
+  .icon-box {
+    display: flex; gap: 15px; align-items: flex-start;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px; margin-bottom: 15px;
+  }
+  .icon-box .icon {
+    font-size: 2rem; min-width: 50px; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR NAV ===== -->
+<nav class="sidebar">
+  <h2>Claude Code Guide</h2>
+  <div class="nav-section">基礎編</div>
+  <a href="#what-is">Claude Codeとは？</a>
+  <a href="#setup">セットアップ</a>
+  <a href="#basic-commands">基本コマンド</a>
+  <a href="#first-project">はじめてのプロジェクト</a>
+  <a href="#prompt-tips">プロンプトのコツ</a>
+  <div class="nav-section">実践編</div>
+  <a href="#hp-dev">HP（ウェブサイト）開発</a>
+  <a href="#app-dev">アプリ開発</a>
+  <a href="#file-operations">ファイル操作</a>
+  <a href="#git-workflow">Git連携</a>
+  <a href="#debugging">デバッグ</a>
+  <div class="nav-section">応用編</div>
+  <a href="#claude-md">CLAUDE.md設定</a>
+  <a href="#mcp">MCP連携</a>
+  <a href="#skills">スキル活用</a>
+  <a href="#multi-agent">マルチエージェント</a>
+  <a href="#automation">自動化パイプライン</a>
+  <div class="nav-section">別ページ</div>
+  <a href="claude-code-features.html" style="color:#D97706; font-weight:700;">全機能詳細ガイドへ →</a>
+  <a href="claude-code-history.html" style="color:#DC2626; font-weight:700;">アップデート履歴へ →</a>
+  <div class="nav-section">上級編</div>
+  <a href="#architecture">設計パターン</a>
+  <a href="#full-stack">フルスタック開発</a>
+  <a href="#deploy">デプロイ</a>
+  <a href="#best-practices">ベストプラクティス</a>
+  <a href="#cheatsheet">チートシート</a>
+</nav>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="main">
+
+<!-- HERO -->
+<div class="hero">
+  <h1><span>Claude Code</span> 完全ガイド</h1>
+  <p>初心者から上級者まで — HP実装・アプリ開発のための実践マニュアル</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION: Claude Codeとは？ -->
+<!-- ============================================================ -->
+<section id="what-is">
+  <h2 class="section-title">Claude Codeとは？</h2>
+
+  <div class="card">
+    <p><strong>Claude Code</strong>は、Anthropic社が提供する<strong>ターミナル（コマンドライン）で動くAIコーディングアシスタント</strong>です。</p>
+    <p>通常のチャットAIとは違い、あなたのパソコン上のファイルを<strong>直接読み書き</strong>でき、<strong>コマンドを実行</strong>し、<strong>Gitを操作</strong>し、<strong>ウェブを検索</strong>できます。つまり、AIが「手を動かして」一緒に開発してくれるツールです。</p>
+  </div>
+
+  <div class="diagram">
+    <div class="diagram-title">Claude Code の位置づけ</div>
+    <div class="compare-grid">
+      <div class="compare-box compare-bad">
+        <div class="compare-label">従来のAIチャット（ChatGPTなど）</div>
+        <p style="font-size:0.9rem;">あなた → AIに質問 → コードが返る → 自分でコピペ → 自分でファイル作成 → 自分で実行</p>
+        <p style="font-size:0.85rem; color: var(--text-muted);">手動作業が多い。コピペミスも発生。</p>
+      </div>
+      <div class="compare-box compare-good">
+        <div class="compare-label">Claude Code</div>
+        <p style="font-size:0.9rem;">あなた → 指示を出す → AIが直接ファイル作成 → 直接実行 → 結果を確認 → 自動修正</p>
+        <p style="font-size:0.85rem; color: var(--text-muted);">ほぼ全自動。あなたは指示と承認だけ。</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Claude Code でできること一覧</h3>
+  <div class="card-grid">
+    <div class="card-mini">
+      <h4>ファイル操作</h4>
+      <p style="font-size:0.9rem;">ファイルの作成・読み取り・編集・削除。プロジェクト全体の構造を理解して操作。</p>
+    </div>
+    <div class="card-mini">
+      <h4>コード生成</h4>
+      <p style="font-size:0.9rem;">HTML/CSS/JS、React、Python、その他あらゆる言語のコードを生成・修正。</p>
+    </div>
+    <div class="card-mini">
+      <h4>コマンド実行</h4>
+      <p style="font-size:0.9rem;">npm, pip, git など各種コマンドの実行。ビルド・テストも自動で行う。</p>
+    </div>
+    <div class="card-mini">
+      <h4>デバッグ</h4>
+      <p style="font-size:0.9rem;">エラーの原因特定から修正まで。ログを読み、コードを修正し、再テスト。</p>
+    </div>
+    <div class="card-mini">
+      <h4>Git/GitHub連携</h4>
+      <p style="font-size:0.9rem;">コミット、ブランチ作成、PR作成、コードレビューまで一貫して対応。</p>
+    </div>
+    <div class="card-mini">
+      <h4>ウェブ検索・調査</h4>
+      <p style="font-size:0.9rem;">最新のドキュメントやライブラリ情報を検索して活用。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: セットアップ -->
+<!-- ============================================================ -->
+<section id="setup">
+  <h2 class="section-title">セットアップ</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-title">Node.js をインストール</div>
+      <p>Claude CodeはNode.js上で動きます。まだない場合はインストールしましょう。</p>
+      <div class="code-block">
+<span class="comment"># Homebrew を使う場合（Mac）</span>
+<span class="prompt">$</span> <span class="cmd">brew</span> install node
+
+<span class="comment"># バージョン確認</span>
+<span class="prompt">$</span> <span class="cmd">node</span> <span class="flag">--version</span>   <span class="comment"># v18以上が必要</span>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">Claude Code をインストール</div>
+      <div class="code-block">
+<span class="prompt">$</span> <span class="cmd">npm</span> install <span class="flag">-g</span> @anthropic-ai/claude-code
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">認証（初回のみ）</div>
+      <p>初めて起動すると、Anthropicアカウントでのログインが求められます。</p>
+      <div class="code-block">
+<span class="prompt">$</span> <span class="cmd">claude</span>
+<span class="comment"># → ブラウザが開き、ログイン画面が表示されます</span>
+<span class="comment"># → ログイン完了後、ターミナルに戻ります</span>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">プロジェクトフォルダで起動</div>
+      <p>作業したいフォルダに移動してから <code>claude</code> を起動します。</p>
+      <div class="code-block">
+<span class="prompt">$</span> <span class="cmd">cd</span> ~/Desktop/my-project
+<span class="prompt">$</span> <span class="cmd">claude</span>
+<span class="comment"># → Claude Code が起動し、対話が始まります</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-title">POINT: プロジェクトフォルダが重要</div>
+    <p>Claude Codeは<strong>起動したフォルダを作業ディレクトリ</strong>として認識します。正しいフォルダで起動しないと、関係ないファイルを編集してしまう可能性があります。必ず作業したいプロジェクトのフォルダに移動してから起動しましょう。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: 基本コマンド -->
+<!-- ============================================================ -->
+<section id="basic-commands">
+  <h2 class="section-title">基本コマンド</h2>
+
+  <div class="diagram">
+    <div class="diagram-title">Claude Code の操作フロー</div>
+    <div class="flow">
+      <div class="flow-box">ターミナルで<br><code>claude</code> 起動</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box purple">日本語で<br>指示を入力</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green">Claudeが<br>作業を実行</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box blue">承認/拒否<br>を選択</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">結果を<br>確認</div>
+    </div>
+  </div>
+
+  <h3>起動方法のバリエーション</h3>
+  <table>
+    <tr><th>コマンド</th><th>用途</th><th>使い方</th></tr>
+    <tr><td><code>claude</code></td><td>対話モード（基本）</td><td>チャット形式で指示を送る</td></tr>
+    <tr><td><code>claude "指示"</code></td><td>ワンショット実行</td><td>一つの指示だけ実行して終了</td></tr>
+    <tr><td><code>claude -c</code></td><td>前回の続き</td><td>前回の会話を引き継いで再開</td></tr>
+    <tr><td><code>claude -r ID</code></td><td>セッション復元</td><td>特定の過去セッションを復元</td></tr>
+  </table>
+
+  <h3>対話中のスラッシュコマンド</h3>
+  <table>
+    <tr><th>コマンド</th><th>機能</th><th>レベル</th></tr>
+    <tr>
+      <td><code>/help</code></td>
+      <td>ヘルプを表示</td>
+      <td><span class="badge badge-beginner">初心者</span></td>
+    </tr>
+    <tr>
+      <td><code>/clear</code></td>
+      <td>会話をリセット</td>
+      <td><span class="badge badge-beginner">初心者</span></td>
+    </tr>
+    <tr>
+      <td><code>/compact</code></td>
+      <td>会話を要約して短縮（コンテキスト節約）</td>
+      <td><span class="badge badge-intermediate">中級</span></td>
+    </tr>
+    <tr>
+      <td><code>/commit</code></td>
+      <td>変更をGitコミット</td>
+      <td><span class="badge badge-intermediate">中級</span></td>
+    </tr>
+    <tr>
+      <td><code>/review-pr</code></td>
+      <td>PRのコードレビュー</td>
+      <td><span class="badge badge-advanced">上級</span></td>
+    </tr>
+    <tr>
+      <td><code>/fast</code></td>
+      <td>高速モード切替</td>
+      <td><span class="badge badge-intermediate">中級</span></td>
+    </tr>
+  </table>
+
+  <h3>権限モード（Permission Mode）</h3>
+  <p>Claude Codeが操作する際の安全レベルを設定できます。</p>
+  <div class="diagram">
+    <div class="diagram-title">権限モードの違い</div>
+    <div class="arch-box">
+      <div class="arch-layer" style="border-left: 4px solid var(--accent);">
+        <div class="arch-layer-title" style="color: var(--accent);">Ask Mode（デフォルト・最も安全）</div>
+        <p style="font-size:0.9rem;">すべてのファイル変更・コマンド実行前に確認を求められます。初心者はこのモードで使いましょう。</p>
+      </div>
+      <div class="arch-layer" style="border-left: 4px solid var(--info);">
+        <div class="arch-layer-title" style="color: var(--info);">Auto-edit Mode</div>
+        <p style="font-size:0.9rem;">ファイルの編集は自動許可、コマンド実行は確認。コードを素早く書きたいときに便利。</p>
+      </div>
+      <div class="arch-layer" style="border-left: 4px solid var(--primary);">
+        <div class="arch-layer-title" style="color: var(--primary);">Yolo Mode（上級者向け）</div>
+        <p style="font-size:0.9rem;">ほぼ全ての操作を自動実行。素早いが、意図しない変更が起きるリスクあり。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning">
+    <div class="warning-title">注意: 初心者は Ask Mode を使おう</div>
+    <p>慣れるまでは必ず Ask Mode で使いましょう。Claude が何をしようとしているか毎回確認できるので、学習にも最適です。「Y」で承認、「N」で拒否できます。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: はじめてのプロジェクト -->
+<!-- ============================================================ -->
+<section id="first-project">
+  <h2 class="section-title">はじめてのプロジェクト</h2>
+
+  <p>実際にClaude Codeを使ってシンプルなウェブサイトを作ってみましょう。</p>
+
+  <div class="diagram">
+    <div class="diagram-title">最初のプロジェクトの流れ</div>
+    <div class="vflow">
+      <div class="flow-box" style="width:80%;">1. プロジェクトフォルダを作成して移動</div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box purple" style="width:80%;">2. Claude Code を起動</div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box green" style="width:80%;">3. 日本語で「何を作りたいか」を伝える</div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box blue" style="width:80%;">4. Claudeが生成するファイルを承認</div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box" style="width:80%;">5. ブラウザで確認 → 修正指示 → 完成</div>
+    </div>
+  </div>
+
+  <h3>例: シンプルなプロフィールサイトを作る</h3>
+  <div class="code-block">
+<span class="comment"># Step 1: フォルダ作成 & 移動</span>
+<span class="prompt">$</span> <span class="cmd">mkdir</span> ~/Desktop/my-profile-site
+<span class="prompt">$</span> <span class="cmd">cd</span> ~/Desktop/my-profile-site
+
+<span class="comment"># Step 2: Claude Code 起動</span>
+<span class="prompt">$</span> <span class="cmd">claude</span>
+  </div>
+
+  <div class="card">
+    <h4>Step 3: Claude に指示を出す（プロンプト例）</h4>
+    <div class="code-block">
+<span class="string">シンプルなプロフィールサイトを作って。
+- 名前: 山田太郎
+- 職業: Webデベロッパー
+- 自己紹介文を入れて
+- モダンなデザインでダークモード
+- レスポンシブ対応
+- HTMLとCSSの1ファイルで</span>
+    </div>
+  </div>
+
+  <p>Claudeは自動的に <code>index.html</code> を作成します。ファイル作成の承認を求められるので「Y」を押して許可しましょう。</p>
+
+  <div class="card">
+    <h4>Step 4: 修正指示を出す</h4>
+    <p>気に入らない部分があれば、日本語で修正指示を出せます。</p>
+    <div class="code-block">
+<span class="string">ヘッダーの背景色をもう少し暗くして。
+あと、スキルセクションをカード形式で追加して。
+スキルは HTML, CSS, JavaScript, React, Python で。</span>
+    </div>
+    <p style="margin-top:10px; font-size:0.9rem; color:var(--text-muted);">→ Claudeが該当箇所だけを編集してくれます。</p>
+  </div>
+
+  <div class="tip">
+    <div class="tip-title">POINT: 修正は何度でもOK</div>
+    <p>「ここをこう変えて」「やっぱり元に戻して」など、何度でも修正指示を出せます。Claude は変更履歴を理解しているので、「さっき追加したカードのデザインを変えて」のように前の変更を参照する指示も通ります。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: プロンプトのコツ -->
+<!-- ============================================================ -->
+<section id="prompt-tips">
+  <h2 class="section-title">プロンプトのコツ</h2>
+
+  <p>Claude Codeに上手に指示を出すコツを覚えると、作業効率が劇的に上がります。</p>
+
+  <h3>基本原則: 具体的に伝える</h3>
+  <div class="compare-grid">
+    <div class="compare-box compare-bad">
+      <div class="compare-label">悪い例</div>
+      <div class="code-block" style="font-size:0.85rem;">
+<span class="string">いい感じのサイト作って</span>
+      </div>
+      <p style="font-size:0.85rem;">→ 何を作るか不明確。Claudeが推測するしかない。</p>
+    </div>
+    <div class="compare-box compare-good">
+      <div class="compare-label">良い例</div>
+      <div class="code-block" style="font-size:0.85rem;">
+<span class="string">カフェのLPを作って。
+- ヒーローセクション（大きな写真エリア付き）
+- メニュー一覧（カード形式、3列）
+- アクセス（Google Maps埋め込み）
+- お問い合わせフォーム
+- ダークブラウンと白基調のデザイン</span>
+      </div>
+      <p style="font-size:0.85rem;">→ 構成・デザイン・詳細が明確。</p>
+    </div>
+  </div>
+
+  <h3>プロンプトのテンプレート</h3>
+
+  <div class="card">
+    <h4>1. 新規作成のテンプレート</h4>
+    <div class="code-block">
+<span class="string">[何を]作って。
+- 技術スタック: [HTML/CSS/React/Next.jsなど]
+- ページ構成: [セクション一覧]
+- デザイン: [色味・スタイル]
+- 機能: [必要な機能]
+- レスポンシブ: [対応/不要]</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>2. 修正・改善のテンプレート</h4>
+    <div class="code-block">
+<span class="string">[ファイル名] の [該当箇所] を修正して。
+- 現在: [現状の説明]
+- 変更後: [期待する動作/見た目]
+- 理由: [なぜ変えたいか（任意）]</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>3. バグ修正のテンプレート</h4>
+    <div class="code-block">
+<span class="string">[機能名]で問題が起きている。
+- 症状: [何が起きるか]
+- 期待する動作: [本来どうなるべきか]
+- 再現手順: [どうすると発生するか]
+- エラーメッセージ: [あれば貼り付け]</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>4. 画像からUI実装のテンプレート</h4>
+    <div class="code-block">
+<span class="string">この画像のデザインを忠実に実装して。
+[スクリーンショットのパスを渡す]
+- 技術: React + Tailwind CSS
+- レスポンシブ対応
+- アニメーション: ホバー時にカードが浮く効果</span>
+    </div>
+  </div>
+
+  <h3>上級テクニック: 段階的に指示を出す</h3>
+  <div class="diagram">
+    <div class="diagram-title">効率的な開発フロー</div>
+    <div class="vflow">
+      <div class="flow-box" style="width:90%;">
+        <strong>Phase 1: 骨組み</strong><br>
+        「まずHTMLの構造だけ作って。中身はダミーテキストでOK」
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box purple" style="width:90%;">
+        <strong>Phase 2: デザイン</strong><br>
+        「CSSでスタイリングして。カラーは #1a1a2e と #e2e2e2 を基調に」
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box green" style="width:90%;">
+        <strong>Phase 3: 機能</strong><br>
+        「フォームのバリデーションとスムーススクロールを追加して」
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box blue" style="width:90%;">
+        <strong>Phase 4: 仕上げ</strong><br>
+        「アニメーション追加、SEO対策、パフォーマンス最適化して」
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-title">PRO TIP: 一度に全てを求めない</div>
+    <p>大きなプロジェクトを一度の指示で完成させようとすると、品質が落ちます。<strong>段階的に進めて、各段階で確認</strong>する方が結果的に速く高品質なものができます。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: HP（ウェブサイト）開発 -->
+<!-- ============================================================ -->
+<section id="hp-dev">
+  <h2 class="section-title">HP（ウェブサイト）開発</h2>
+  <span class="badge badge-beginner">初心者</span>
+  <span class="badge badge-intermediate">中級</span>
+
+  <h3>静的サイト（HTML/CSS/JS）</h3>
+  <p>最もシンプルな方法。サーバー不要で、そのままブラウザで開ける。</p>
+
+  <div class="card">
+    <h4>プロンプト例: コーポレートサイト</h4>
+    <div class="code-block">
+<span class="string">企業のコーポレートサイトを作成して。
+
+構成:
+1. ヘッダー（ロゴ + ナビゲーション、スクロールで固定）
+2. ヒーローセクション（キャッチコピー + CTAボタン）
+3. サービス紹介（3カラム、アイコン付き）
+4. 実績・事例（スライダー形式）
+5. チームメンバー紹介
+6. お問い合わせフォーム
+7. フッター
+
+技術:
+- HTML + CSS + vanilla JavaScript
+- レスポンシブ（モバイル対応）
+- スムーススクロール
+- スクロールアニメーション（Intersection Observer使用）
+- 外部ライブラリは使わない</span>
+    </div>
+  </div>
+
+  <h3>WordPress サイト</h3>
+  <div class="card">
+    <h4>Local (LocalWP) と Claude Code の連携</h4>
+    <div class="code-block">
+<span class="comment"># Local で作ったサイトのテーマフォルダに移動</span>
+<span class="prompt">$</span> <span class="cmd">cd</span> ~/Local\ Sites/my-site/app/public/wp-content/themes/my-theme
+<span class="prompt">$</span> <span class="cmd">claude</span>
+
+<span class="comment"># Claude に指示</span>
+<span class="string">このWordPressテーマをカスタマイズして。
+functions.php にカスタム投稿タイプ「works」を追加して、
+single-works.php のテンプレートも作成して。</span>
+    </div>
+  </div>
+
+  <h3>React / Next.js サイト</h3>
+  <div class="card">
+    <h4>プロンプト例: Next.js プロジェクト作成</h4>
+    <div class="code-block">
+<span class="string">Next.js 14 (App Router) でポートフォリオサイトを作って。
+
+- TypeScript 使用
+- Tailwind CSS でスタイリング
+- ダークモード対応（切り替えボタン付き）
+- ページ: トップ、About、Works、Contact
+- Worksページはマークダウンファイルから動的に読み込み
+- framer-motion でページ遷移アニメーション</span>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <div class="diagram-title">HP開発の技術選択フローチャート</div>
+    <div class="vflow">
+      <div class="flow-box" style="width:80%;">何を作りたい？</div>
+      <div style="display:flex; gap:30px; margin-top:10px;">
+        <div class="vflow" style="flex:1;">
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box green" style="font-size:0.8rem;">シンプルなLP<br>1〜3ページ</div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box" style="font-size:0.8rem;"><strong>HTML/CSS/JS</strong><br>最もシンプル</div>
+        </div>
+        <div class="vflow" style="flex:1;">
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box purple" style="font-size:0.8rem;">ブログ・更新頻繁<br>クライアント管理</div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box" style="font-size:0.8rem;"><strong>WordPress</strong><br>CMS付き</div>
+        </div>
+        <div class="vflow" style="flex:1;">
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box blue" style="font-size:0.8rem;">SPA・動的サイト<br>高機能</div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box" style="font-size:0.8rem;"><strong>Next.js/React</strong><br>モダン</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: アプリ開発 -->
+<!-- ============================================================ -->
+<section id="app-dev">
+  <h2 class="section-title">アプリ開発</h2>
+  <span class="badge badge-intermediate">中級</span>
+  <span class="badge badge-advanced">上級</span>
+
+  <h3>Webアプリの作成</h3>
+  <div class="card">
+    <h4>例: ToDoアプリ（React）</h4>
+    <div class="code-block">
+<span class="string">React + TypeScript で ToDo アプリを作って。
+
+機能:
+- タスクの追加・編集・削除
+- 完了/未完了の切り替え
+- カテゴリ分け（仕事/プライベート/勉強）
+- ローカルストレージに保存
+- ドラッグ＆ドロップで順序変更
+- ダークモード対応
+
+UIは Material Design 風でお願い。</span>
+    </div>
+  </div>
+
+  <h3>フルスタックアプリの構成</h3>
+  <div class="diagram">
+    <div class="diagram-title">フルスタックアプリのアーキテクチャ</div>
+    <div class="arch-box">
+      <div class="arch-layer" style="border-left: 4px solid var(--info);">
+        <div class="arch-layer-title" style="color: var(--info);">フロントエンド（見た目・操作）</div>
+        <div class="arch-items">
+          <div class="arch-item">React / Next.js</div>
+          <div class="arch-item">Tailwind CSS</div>
+          <div class="arch-item">TypeScript</div>
+        </div>
+      </div>
+      <div style="text-align:center; font-size:1.2rem; color:var(--text-muted); grid-column: 1/-1;">↕ API通信（REST / GraphQL）↕</div>
+      <div class="arch-layer" style="border-left: 4px solid var(--secondary);">
+        <div class="arch-layer-title" style="color: var(--secondary);">バックエンド（ロジック・処理）</div>
+        <div class="arch-items">
+          <div class="arch-item">Next.js API Routes</div>
+          <div class="arch-item">Node.js + Express</div>
+          <div class="arch-item">Python + FastAPI</div>
+        </div>
+      </div>
+      <div style="text-align:center; font-size:1.2rem; color:var(--text-muted); grid-column: 1/-1;">↕ データの読み書き ↕</div>
+      <div class="arch-layer" style="border-left: 4px solid var(--accent);">
+        <div class="arch-layer-title" style="color: var(--accent);">データベース（データ保存）</div>
+        <div class="arch-items">
+          <div class="arch-item">Supabase (PostgreSQL)</div>
+          <div class="arch-item">Firebase</div>
+          <div class="arch-item">MongoDB</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>例: Supabase を使った認証付きアプリ</h4>
+    <div class="code-block">
+<span class="string">Next.js + Supabase でユーザー認証付きメモアプリを作って。
+
+機能:
+- メールアドレスでサインアップ / ログイン
+- メモの CRUD（作成・読み取り・更新・削除）
+- メモにタグ付け
+- 検索機能
+- 自分のメモだけ表示（Row Level Security）
+
+Supabase のプロジェクトURLとキーは環境変数(.env.local)で管理して。</span>
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="info-title">Supabase MCP の活用</div>
+    <p>Claude Code には Supabase MCP（Model Context Protocol）連携機能があります。<code>/setup-supabase-mcp</code> を使うと、Claude が直接 Supabase のテーブル作成やデータ操作を行えるようになります。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: ファイル操作 -->
+<!-- ============================================================ -->
+<section id="file-operations">
+  <h2 class="section-title">ファイル操作の理解</h2>
+
+  <p>Claude Code がファイルを操作するとき、内部的に専用ツールを使っています。</p>
+
+  <div class="diagram">
+    <div class="diagram-title">Claude Code の内部ツール</div>
+    <table>
+      <tr><th>ツール名</th><th>機能</th><th>対応する操作</th></tr>
+      <tr>
+        <td><strong>Read</strong></td>
+        <td>ファイルを読む</td>
+        <td>コードの確認、設定ファイルの確認</td>
+      </tr>
+      <tr>
+        <td><strong>Write</strong></td>
+        <td>新規ファイル作成</td>
+        <td>新しいファイルを一から作成</td>
+      </tr>
+      <tr>
+        <td><strong>Edit</strong></td>
+        <td>ファイルの一部を編集</td>
+        <td>既存ファイルの特定箇所を修正</td>
+      </tr>
+      <tr>
+        <td><strong>Glob</strong></td>
+        <td>ファイルを検索</td>
+        <td>パターンに合うファイルを探す</td>
+      </tr>
+      <tr>
+        <td><strong>Grep</strong></td>
+        <td>内容を検索</td>
+        <td>ファイル内のテキストを検索</td>
+      </tr>
+      <tr>
+        <td><strong>Bash</strong></td>
+        <td>コマンド実行</td>
+        <td>npm, git, python など</td>
+      </tr>
+      <tr>
+        <td><strong>Agent</strong></td>
+        <td>サブエージェント</td>
+        <td>複雑な調査を並列で実行</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="tip">
+    <div class="tip-title">なぜこれを知る必要がある？</div>
+    <p>Claude Code が「Read ツールを使います」「Edit ツールで修正します」と表示したとき、何が起きているか理解できます。また、承認画面で「この操作は安全か？」を判断する助けになります。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: Git連携 -->
+<!-- ============================================================ -->
+<section id="git-workflow">
+  <h2 class="section-title">Git連携</h2>
+  <span class="badge badge-intermediate">中級</span>
+
+  <div class="diagram">
+    <div class="diagram-title">Claude Code × Git ワークフロー</div>
+    <div class="vflow">
+      <div class="flow-box" style="width:80%;">コードを書く / 修正する</div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box green" style="width:80%;"><code>/commit</code> でコミット<br><span style="font-size:0.8rem;">Claude が変更内容を分析し適切なメッセージを生成</span></div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box purple" style="width:80%;">「GitHubにプッシュして」<br><span style="font-size:0.8rem;">git push を実行</span></div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box blue" style="width:80%;">「PRを作成して」<br><span style="font-size:0.8rem;">gh pr create で自動作成</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>よく使うGit指示</h4>
+    <div class="code-block">
+<span class="comment"># コミット</span>
+<span class="string">/commit</span>
+<span class="comment">→ Claude が変更を分析し、適切なコミットメッセージを作成</span>
+
+<span class="comment"># ブランチ作成</span>
+<span class="string">feature/login ブランチを作成して切り替えて</span>
+
+<span class="comment"># PR作成</span>
+<span class="string">PRを作成して。ベースブランチはmainで。</span>
+
+<span class="comment"># 変更の確認</span>
+<span class="string">今の変更内容を要約して</span>
+    </div>
+  </div>
+
+  <div class="warning">
+    <div class="warning-title">重要: Git の安全ルール</div>
+    <p>Claude Code は以下の操作を勝手に行いません。必ず確認が入ります:</p>
+    <ul style="margin-top:8px; padding-left:20px;">
+      <li><code>git push</code> — リモートへの反映</li>
+      <li><code>git reset --hard</code> — 変更の破棄</li>
+      <li><code>git push --force</code> — 強制プッシュ</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: デバッグ -->
+<!-- ============================================================ -->
+<section id="debugging">
+  <h2 class="section-title">デバッグ</h2>
+  <span class="badge badge-beginner">初心者</span>
+  <span class="badge badge-intermediate">中級</span>
+
+  <h3>エラーが出たときの対処法</h3>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-title">エラーメッセージをそのまま貼る</div>
+      <div class="code-block">
+<span class="string">以下のエラーが出た。修正して。
+
+Error: Cannot read properties of undefined (reading 'map')
+  at UserList (src/components/UserList.tsx:12:23)</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-title">スクリーンショットを共有</div>
+      <p>ブラウザのエラー画面のスクリーンショットをデスクトップに保存して:</p>
+      <div class="code-block">
+<span class="string">このスクリーンショットのエラーを修正して。
+~/Desktop/スクリーンショット.png</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-title">症状を説明する</div>
+      <div class="code-block">
+<span class="string">ログインボタンを押しても何も反応しない。
+コンソールにエラーは出ていない。
+ネットワークタブを見るとAPIリクエストが送られていない。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-title">PRO TIP: Claude にログを読ませる</div>
+    <p><code>「npm run dev のログを確認して問題を特定して」</code> のように指示すると、Claude がコマンドを実行してログを分析し、問題を自動で特定・修正してくれます。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: CLAUDE.md設定 -->
+<!-- ============================================================ -->
+<section id="claude-md">
+  <h2 class="section-title">CLAUDE.md — プロジェクト設定ファイル</h2>
+  <span class="badge badge-intermediate">中級</span>
+  <span class="badge badge-advanced">上級</span>
+
+  <div class="card">
+    <p><strong>CLAUDE.md</strong> は、プロジェクトのルート（一番上のフォルダ）に置く設定ファイルです。Claude Code が毎回このファイルを読み、プロジェクトのルールや好みを理解します。</p>
+  </div>
+
+  <div class="diagram">
+    <div class="diagram-title">CLAUDE.md の仕組み</div>
+    <div class="flow">
+      <div class="flow-box">Claude Code<br>起動</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box purple">CLAUDE.md<br>を読み込み</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green">ルールに従って<br>コードを生成</div>
+    </div>
+  </div>
+
+  <h3>CLAUDE.md の書き方</h3>
+  <div class="code-block">
+<span class="comment"># CLAUDE.md の例</span>
+
+<span class="keyword"># プロジェクト概要</span>
+このプロジェクトはカフェのウェブサイトです。
+Next.js 14 (App Router) + TypeScript + Tailwind CSS で構築しています。
+
+<span class="keyword"># 技術スタック</span>
+- フレームワーク: Next.js 14
+- 言語: TypeScript（strictモード）
+- スタイリング: Tailwind CSS
+- データベース: Supabase
+- デプロイ: Vercel
+
+<span class="keyword"># コーディングルール</span>
+- コンポーネントは関数コンポーネントのみ使用
+- ファイル名はケバブケース (kebab-case.tsx)
+- コンポーネント名はパスカルケース (MyComponent)
+- 日本語コメントOK
+- console.log は本番コードに残さない
+- any 型は使用禁止
+
+<span class="keyword"># ディレクトリ構成</span>
+src/
+  app/          → ページ (App Router)
+  components/   → 共通コンポーネント
+  lib/          → ユーティリティ関数
+  types/        → 型定義
+  styles/       → グローバルスタイル
+
+<span class="keyword"># よく使うコマンド</span>
+- 開発サーバー: npm run dev
+- ビルド: npm run build
+- テスト: npm test
+  </div>
+
+  <div class="info">
+    <div class="info-title">CLAUDE.md の設置場所</div>
+    <table>
+      <tr><th>場所</th><th>効果範囲</th></tr>
+      <tr><td><code>~/CLAUDE.md</code></td><td>全プロジェクト共通（グローバル）</td></tr>
+      <tr><td><code>プロジェクト/CLAUDE.md</code></td><td>そのプロジェクトのみ</td></tr>
+      <tr><td><code>プロジェクト/.claude/CLAUDE.md</code></td><td>そのプロジェクトのみ（Git管理外）</td></tr>
+    </table>
+  </div>
+
+  <div class="tip">
+    <div class="tip-title">PRO TIP: Claude に CLAUDE.md を作らせる</div>
+    <p><code>「このプロジェクトの CLAUDE.md を作成して」</code> と指示すれば、Claude がプロジェクトの構造を分析して適切な CLAUDE.md を自動生成してくれます。</p>
+  </div>
+
+  <div class="info">
+    <div class="info-title">もっと詳しく → 機能詳細ガイド</div>
+    <p>CLAUDE.md / Auto Memory / Rules の違いや使い分け、Skills のカスタム作成方法、Hooks の全イベント一覧、Settings の全設定項目、Permissions の権限ルール書き方など、各機能の詳細は <a href="claude-code-features.html" style="color:var(--primary); font-weight:700;">機能詳細ガイド</a> をご覧ください。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: MCP連携 -->
+<!-- ============================================================ -->
+<section id="mcp">
+  <h2 class="section-title">MCP（Model Context Protocol）連携</h2>
+  <span class="badge badge-advanced">上級</span>
+
+  <div class="card">
+    <p><strong>MCP</strong>は、Claude Code に外部サービスやツールを接続するための仕組みです。データベース、API、ブラウザなど様々なサービスと直接やり取りできるようになります。</p>
+  </div>
+
+  <div class="diagram">
+    <div class="diagram-title">MCP の仕組み</div>
+    <div class="flow">
+      <div class="flow-box">Claude Code</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box purple">MCP Server<br>(ブリッジ)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green">外部サービス<br>(DB, API等)</div>
+    </div>
+    <p style="text-align:center; margin-top:15px; color:var(--text-muted); font-size:0.85rem;">MCPサーバーが「通訳」として、Claude と外部サービスをつなぎます</p>
+  </div>
+
+  <h3>よく使うMCPサーバー</h3>
+  <div class="card-grid">
+    <div class="card-mini">
+      <h4>Supabase MCP</h4>
+      <p style="font-size:0.9rem;">データベースのテーブル作成・クエリ実行をClaude経由で直接操作。</p>
+      <div class="code-block" style="font-size:0.8rem;">
+<span class="comment"># セットアップ</span>
+<span class="string">/setup-supabase-mcp</span>
+      </div>
+    </div>
+    <div class="card-mini">
+      <h4>Browser MCP</h4>
+      <p style="font-size:0.9rem;">ブラウザの自動操作。スクリーンショット取得やフォーム入力テスト。</p>
+    </div>
+    <div class="card-mini">
+      <h4>Filesystem MCP</h4>
+      <p style="font-size:0.9rem;">ファイルシステムへの高度なアクセス。</p>
+    </div>
+    <div class="card-mini">
+      <h4>GitHub MCP</h4>
+      <p style="font-size:0.9rem;">GitHub APIとの連携。Issue管理、PR操作など。</p>
+    </div>
+  </div>
+
+  <h3>MCP の設定方法</h3>
+  <div class="code-block">
+<span class="comment"># ~/.claude/settings.json に追加</span>
+{
+  <span class="string">"mcpServers"</span>: {
+    <span class="string">"supabase"</span>: {
+      <span class="string">"command"</span>: <span class="string">"npx"</span>,
+      <span class="string">"args"</span>: [<span class="string">"-y"</span>, <span class="string">"@supabase/mcp-server"</span>],
+      <span class="string">"env"</span>: {
+        <span class="string">"SUPABASE_URL"</span>: <span class="string">"your-project-url"</span>,
+        <span class="string">"SUPABASE_SERVICE_KEY"</span>: <span class="string">"your-service-key"</span>
+      }
+    }
+  }
+}
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: スキル活用 -->
+<!-- ============================================================ -->
+<section id="skills">
+  <h2 class="section-title">スキル（Skills）活用</h2>
+  <span class="badge badge-intermediate">中級</span>
+
+  <div class="card">
+    <p><strong>スキル</strong>は、特定のタスクに特化した事前定義されたコマンドです。スラッシュ（<code>/</code>）で始めて呼び出します。</p>
+  </div>
+
+  <table>
+    <tr><th>スキル</th><th>機能</th><th>使用場面</th></tr>
+    <tr>
+      <td><code>/commit</code></td>
+      <td>賢いGitコミット</td>
+      <td>変更をコミットしたいとき</td>
+    </tr>
+    <tr>
+      <td><code>/review-pr</code></td>
+      <td>PRコードレビュー</td>
+      <td>PRの品質チェック</td>
+    </tr>
+    <tr>
+      <td><code>/simplify</code></td>
+      <td>コード簡素化</td>
+      <td>コードをリファクタリング</td>
+    </tr>
+    <tr>
+      <td><code>/ui-from-image</code></td>
+      <td>画像→UI実装</td>
+      <td>デザインカンプからコード化</td>
+    </tr>
+    <tr>
+      <td><code>/find-skills</code></td>
+      <td>スキル検索</td>
+      <td>新しいスキルを見つける</td>
+    </tr>
+  </table>
+
+  <div class="tip">
+    <div class="tip-title">スキルは拡張できる</div>
+    <p>コミュニティが作ったスキルをインストールしたり、自分でカスタムスキルを作ることもできます。<code>/find-skills</code> で利用可能なスキルを検索できます。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: マルチエージェント -->
+<!-- ============================================================ -->
+<section id="multi-agent">
+  <h2 class="section-title">マルチエージェント活用</h2>
+  <span class="badge badge-advanced">上級</span>
+  <span class="badge badge-pro">プロ</span>
+
+  <div class="card">
+    <p>Claude Code は内部的に<strong>サブエージェント</strong>を起動して、複数のタスクを並列で処理できます。これは大きなコードベースの調査や、複雑な問題解決で威力を発揮します。</p>
+  </div>
+
+  <div class="diagram">
+    <div class="diagram-title">マルチエージェントの動き</div>
+    <div class="vflow">
+      <div class="flow-box" style="width:70%;">あなた: 「このプロジェクトのセキュリティを監査して」</div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box purple" style="width:70%;">メインエージェント（指揮者）</div>
+      <div class="flow-arrow-down">↓</div>
+      <div style="display:flex; gap:15px; margin:10px 0;">
+        <div class="flow-box green" style="flex:1; font-size:0.8rem;">サブエージェント1<br>認証コードの調査</div>
+        <div class="flow-box green" style="flex:1; font-size:0.8rem;">サブエージェント2<br>入力バリデーション確認</div>
+        <div class="flow-box green" style="flex:1; font-size:0.8rem;">サブエージェント3<br>依存パッケージの監査</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box blue" style="width:70%;">結果を統合してレポート</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>マルチエージェントが活きる場面</h4>
+    <ul style="padding-left:20px;">
+      <li>大規模コードベースの調査・分析</li>
+      <li>複数ファイルにまたがるリファクタリング</li>
+      <li>テストの並列実行と結果分析</li>
+      <li>セキュリティ監査</li>
+      <li>パフォーマンス分析</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: 自動化 -->
+<!-- ============================================================ -->
+<section id="automation">
+  <h2 class="section-title">自動化パイプライン</h2>
+  <span class="badge badge-advanced">上級</span>
+
+  <h3>Claude Code をスクリプトから実行</h3>
+  <div class="code-block">
+<span class="comment"># パイプでワンショット実行</span>
+<span class="prompt">$</span> <span class="cmd">echo</span> <span class="string">"package.json を読んで依存関係を一覧にして"</span> | <span class="cmd">claude</span> <span class="flag">-p</span>
+
+<span class="comment"># ファイルの内容を渡す</span>
+<span class="prompt">$</span> <span class="cmd">cat</span> error.log | <span class="cmd">claude</span> <span class="flag">-p</span> <span class="string">"このエラーの原因を分析して"</span>
+
+<span class="comment"># Git の差分をレビュー</span>
+<span class="prompt">$</span> <span class="cmd">git</span> diff | <span class="cmd">claude</span> <span class="flag">-p</span> <span class="string">"この変更をレビューして"</span>
+  </div>
+
+  <h3>Hooks（フック）</h3>
+  <div class="card">
+    <p><strong>Hooks</strong> は、Claude Code の特定のイベント（ファイル保存、コマンド実行など）に連動して自動的にスクリプトを実行する機能です。</p>
+    <div class="code-block">
+<span class="comment"># .claude/settings.json に設定</span>
+{
+  <span class="string">"hooks"</span>: {
+    <span class="string">"onFileWrite"</span>: [
+      {
+        <span class="string">"command"</span>: <span class="string">"npx prettier --write $FILE"</span>,
+        <span class="string">"description"</span>: <span class="string">"保存時に自動フォーマット"</span>
+      }
+    ]
+  }
+}
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: 設計パターン -->
+<!-- ============================================================ -->
+<section id="architecture">
+  <h2 class="section-title">設計パターン</h2>
+  <span class="badge badge-advanced">上級</span>
+  <span class="badge badge-pro">プロ</span>
+
+  <h3>Claude Code で大規模プロジェクトを扱うコツ</h3>
+
+  <div class="diagram">
+    <div class="diagram-title">推奨される開発フロー</div>
+    <div class="vflow">
+      <div class="flow-box" style="width:90%;">
+        <strong>Step 1: 要件定義</strong><br>
+        「〇〇を作りたい。まず要件を整理して」
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box purple" style="width:90%;">
+        <strong>Step 2: 設計</strong><br>
+        「この要件でアーキテクチャを提案して。ディレクトリ構成も」
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box green" style="width:90%;">
+        <strong>Step 3: CLAUDE.md 作成</strong><br>
+        「決まった設計方針を CLAUDE.md にまとめて」
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box blue" style="width:90%;">
+        <strong>Step 4: 段階的実装</strong><br>
+        「まずDB設計 → API → UI の順で進めて」
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box red" style="width:90%;">
+        <strong>Step 5: テスト & デプロイ</strong><br>
+        「テストを書いて → ビルド確認 → デプロイ」
+      </div>
+    </div>
+  </div>
+
+  <h3>Plan Mode（設計モード）</h3>
+  <div class="card">
+    <p>複雑なタスクの場合、Claude Code は自動的に<strong>Plan Mode</strong>に入ることがあります。これは「まず設計して、承認を得てから実装する」モードです。</p>
+    <div class="flow" style="margin-top:15px;">
+      <div class="flow-box green">調査<br>コードを読む</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box purple">計画<br>方針を提示</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">承認<br>あなたがOK</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box blue">実装<br>コードを書く</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: フルスタック開発 -->
+<!-- ============================================================ -->
+<section id="full-stack">
+  <h2 class="section-title">フルスタック開発の実践例</h2>
+  <span class="badge badge-advanced">上級</span>
+
+  <h3>例: SaaS アプリケーションを作る</h3>
+
+  <div class="card">
+    <h4>Phase 1: プロジェクト初期設定</h4>
+    <div class="code-block">
+<span class="string">Next.js 14 + TypeScript + Tailwind CSS + Supabase で
+タスク管理SaaSアプリを作って。
+
+まず以下を設定して:
+1. プロジェクトの初期化 (create-next-app)
+2. Tailwind CSS の設定
+3. Supabase クライアントの設定
+4. 基本的なディレクトリ構成の作成
+5. CLAUDE.md の作成</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Phase 2: データベース設計</h4>
+    <div class="code-block">
+<span class="string">以下のテーブルをSupabaseに作成して:
+
+- users（プロフィール情報）
+- projects（プロジェクト）
+- tasks（タスク、プロジェクトに紐づく）
+- comments（タスクへのコメント）
+
+RLS（Row Level Security）も設定して、
+自分のデータだけアクセスできるようにして。</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Phase 3: 認証</h4>
+    <div class="code-block">
+<span class="string">Supabase Auth でメール認証を実装して。
+- サインアップページ
+- ログインページ
+- ログアウト機能
+- 認証ガード（未ログインはリダイレクト）
+- ミドルウェアで保護</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Phase 4: 主要機能</h4>
+    <div class="code-block">
+<span class="string">タスク管理のCRUD機能を実装して。
+- ダッシュボードでプロジェクト一覧表示
+- プロジェクト内のタスクをカンバンボードで表示
+- タスクのドラッグ＆ドロップで状態変更
+- タスクの詳細モーダル
+- コメント機能</span>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-title">PRO TIP: 各Phaseでコミット</div>
+    <p>各Phaseが完了するごとに <code>/commit</code> でコミットしましょう。問題が起きても直前の状態に戻れます。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: デプロイ -->
+<!-- ============================================================ -->
+<section id="deploy">
+  <h2 class="section-title">デプロイ</h2>
+  <span class="badge badge-intermediate">中級</span>
+
+  <div class="diagram">
+    <div class="diagram-title">主なデプロイ先</div>
+    <div class="card-grid">
+      <div class="card-mini">
+        <h4>Vercel</h4>
+        <p style="font-size:0.85rem;">Next.js の公式推奨。Git push だけでデプロイ。無料枠あり。</p>
+        <div class="code-block" style="font-size:0.8rem;">
+<span class="string">Vercel にデプロイする設定をして。
+vercel.json を作成して。</span>
+        </div>
+      </div>
+      <div class="card-mini">
+        <h4>Netlify</h4>
+        <p style="font-size:0.85rem;">静的サイト・JAMstack向け。簡単なフォーム機能あり。</p>
+        <div class="code-block" style="font-size:0.8rem;">
+<span class="string">Netlify用の設定ファイル
+(netlify.toml) を作成して。</span>
+        </div>
+      </div>
+      <div class="card-mini">
+        <h4>GitHub Pages</h4>
+        <p style="font-size:0.85rem;">静的サイト専用。完全無料。GitHub連携が楽。</p>
+        <div class="code-block" style="font-size:0.8rem;">
+<span class="string">GitHub Pages 用にビルド設定と
+GitHub Actions を作成して。</span>
+        </div>
+      </div>
+      <div class="card-mini">
+        <h4>Cloudflare Pages</h4>
+        <p style="font-size:0.85rem;">高速CDN。無料枠が大きい。Workers連携可能。</p>
+        <div class="code-block" style="font-size:0.8rem;">
+<span class="string">Cloudflare Pages 用に
+wrangler.toml を作成して。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: ベストプラクティス -->
+<!-- ============================================================ -->
+<section id="best-practices">
+  <h2 class="section-title">ベストプラクティス</h2>
+
+  <h3>スキルレベル別ロードマップ</h3>
+  <div class="skill-tree">
+    <div class="skill-level lv1">
+      <div class="skill-level-header">
+        <span class="skill-level-num">Lv.1 入門</span>
+        <strong>まずはここから</strong>
+      </div>
+      <div class="skill-items">
+        <div class="skill-item">Claude Code の起動</div>
+        <div class="skill-item">HTML/CSS の生成</div>
+        <div class="skill-item">ファイルの読み書き</div>
+        <div class="skill-item">エラーの修正依頼</div>
+        <div class="skill-item">Ask Mode で安全に操作</div>
+      </div>
+    </div>
+    <div class="skill-level lv2">
+      <div class="skill-level-header">
+        <span class="skill-level-num">Lv.2 基本</span>
+        <strong>一通り使える</strong>
+      </div>
+      <div class="skill-items">
+        <div class="skill-item">Git / GitHub 連携</div>
+        <div class="skill-item">React プロジェクト</div>
+        <div class="skill-item">CLAUDE.md の活用</div>
+        <div class="skill-item">スラッシュコマンド</div>
+        <div class="skill-item">段階的な指示出し</div>
+      </div>
+    </div>
+    <div class="skill-level lv3">
+      <div class="skill-level-header">
+        <span class="skill-level-num">Lv.3 応用</span>
+        <strong>本格的な開発</strong>
+      </div>
+      <div class="skill-items">
+        <div class="skill-item">フルスタック開発</div>
+        <div class="skill-item">MCP 連携</div>
+        <div class="skill-item">デプロイ自動化</div>
+        <div class="skill-item">テスト駆動開発</div>
+        <div class="skill-item">パイプライン構築</div>
+      </div>
+    </div>
+    <div class="skill-level lv4">
+      <div class="skill-level-header">
+        <span class="skill-level-num">Lv.4 プロ</span>
+        <strong>最大限の活用</strong>
+      </div>
+      <div class="skill-items">
+        <div class="skill-item">マルチエージェント</div>
+        <div class="skill-item">カスタムスキル作成</div>
+        <div class="skill-item">CI/CD統合</div>
+        <div class="skill-item">大規模リファクタリング</div>
+        <div class="skill-item">Hooks による自動化</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>やってはいけないこと</h3>
+  <div class="card" style="border-left: 4px solid var(--danger);">
+    <table>
+      <tr><th>NG</th><th>理由</th><th>代わりにやること</th></tr>
+      <tr>
+        <td>秘密情報を直接書く</td>
+        <td>GitHubに漏洩する</td>
+        <td><code>.env</code> ファイルを使う</td>
+      </tr>
+      <tr>
+        <td>Yolo Modeで初めて使う</td>
+        <td>意図しない操作が発生</td>
+        <td>Ask Mode で慣れてから</td>
+      </tr>
+      <tr>
+        <td>巨大な指示を一度に出す</td>
+        <td>品質が下がる</td>
+        <td>段階的に進める</td>
+      </tr>
+      <tr>
+        <td>コミットせずに作業を続ける</td>
+        <td>戻れなくなる</td>
+        <td>こまめに <code>/commit</code></td>
+      </tr>
+      <tr>
+        <td>エラーを無視して進める</td>
+        <td>後で大きな問題に</td>
+        <td>出たらすぐ対処</td>
+      </tr>
+    </table>
+  </div>
+
+  <h3>効率を最大化するテクニック</h3>
+  <div class="icon-box">
+    <div class="icon">1</div>
+    <div>
+      <strong>画像を活用する</strong>
+      <p style="font-size:0.9rem;">デザインカンプ、エラー画面、参考サイトのスクリーンショットを渡すと、Claudeが視覚的に理解してくれます。パスを指定するだけでOK。</p>
+    </div>
+  </div>
+  <div class="icon-box">
+    <div class="icon">2</div>
+    <div>
+      <strong>/compact で会話を圧縮</strong>
+      <p style="font-size:0.9rem;">長い会話が続くとコンテキストが一杯になります。<code>/compact</code> で要約してリセットすると、応答品質が維持されます。</p>
+    </div>
+  </div>
+  <div class="icon-box">
+    <div class="icon">3</div>
+    <div>
+      <strong>前回の続きは <code>claude -c</code></strong>
+      <p style="font-size:0.9rem;">ターミナルを閉じても、<code>claude -c</code> で前回の会話を引き継げます。中断した作業をスムーズに再開。</p>
+    </div>
+  </div>
+  <div class="icon-box">
+    <div class="icon">4</div>
+    <div>
+      <strong>ウェブ検索を活用</strong>
+      <p style="font-size:0.9rem;">「最新の Next.js 15 の変更点を調べて」のように指示すると、Claude がウェブ検索して最新情報を取得してくれます。</p>
+    </div>
+  </div>
+  <div class="icon-box">
+    <div class="icon">5</div>
+    <div>
+      <strong>複数ターミナルで並列作業</strong>
+      <p style="font-size:0.9rem;">ターミナルを複数開いて、それぞれで異なるClaude Codeセッションを実行。フロントとバックを同時進行。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION: チートシート -->
+<!-- ============================================================ -->
+<section id="cheatsheet">
+  <h2 class="section-title">チートシート</h2>
+
+  <div class="card">
+    <h3 style="margin-top:0;">起動 & 基本操作</h3>
+    <table>
+      <tr><th>操作</th><th>コマンド / 方法</th></tr>
+      <tr><td>起動</td><td><code>claude</code></td></tr>
+      <tr><td>前回の続き</td><td><code>claude -c</code></td></tr>
+      <tr><td>ワンショット</td><td><code>claude "指示内容"</code></td></tr>
+      <tr><td>パイプ入力</td><td><code>cat file | claude -p "分析して"</code></td></tr>
+      <tr><td>ヘルプ</td><td><code>/help</code></td></tr>
+      <tr><td>会話リセット</td><td><code>/clear</code></td></tr>
+      <tr><td>会話圧縮</td><td><code>/compact</code></td></tr>
+      <tr><td>高速モード</td><td><code>/fast</code></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">プロンプト早見表</h3>
+    <table>
+      <tr><th>やりたいこと</th><th>プロンプト例</th></tr>
+      <tr><td>新規ファイル作成</td><td>「index.html を作成して。内容は〇〇」</td></tr>
+      <tr><td>既存ファイル修正</td><td>「App.tsx のヘッダーを修正して。〇〇に変更」</td></tr>
+      <tr><td>バグ修正</td><td>「このエラーを修正して: [エラー文]」</td></tr>
+      <tr><td>コード説明</td><td>「このファイルの処理を説明して」</td></tr>
+      <tr><td>リファクタリング</td><td>「この関数をもっとシンプルにして」</td></tr>
+      <tr><td>テスト作成</td><td>「この関数のユニットテストを書いて」</td></tr>
+      <tr><td>パッケージ追加</td><td>「framer-motion をインストールして」</td></tr>
+      <tr><td>プロジェクト調査</td><td>「このプロジェクトの構成を説明して」</td></tr>
+      <tr><td>ウェブ検索</td><td>「Next.js 15 の新機能を調べて」</td></tr>
+      <tr><td>画像からUI</td><td>「この画像を元にUIを実装して [パス]」</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">キーボードショートカット</h3>
+    <table>
+      <tr><th>キー</th><th>機能</th></tr>
+      <tr><td><code>Enter</code></td><td>メッセージ送信</td></tr>
+      <tr><td><code>Shift + Enter</code></td><td>改行（メッセージ内）</td></tr>
+      <tr><td><code>Ctrl + C</code></td><td>実行中の操作をキャンセル</td></tr>
+      <tr><td><code>Ctrl + D</code></td><td>Claude Code を終了</td></tr>
+      <tr><td><code>Y / N</code></td><td>操作の承認 / 拒否</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="border: 2px solid var(--primary); margin-top: 30px;">
+    <h3 style="margin-top:0; color: var(--primary);">覚えておくべき3つの黄金ルール</h3>
+    <div class="icon-box" style="background:transparent; border:none; padding:10px 0;">
+      <div class="icon" style="color: var(--primary);">1</div>
+      <div>
+        <strong>具体的に指示する</strong>
+        <p style="font-size:0.9rem; margin:0;">曖昧な指示は曖昧な結果を生む。要件・技術・デザインを明確に。</p>
+      </div>
+    </div>
+    <div class="icon-box" style="background:transparent; border:none; padding:10px 0;">
+      <div class="icon" style="color: var(--primary);">2</div>
+      <div>
+        <strong>段階的に進める</strong>
+        <p style="font-size:0.9rem; margin:0;">大きなタスクは分割。各段階で確認してから次へ。</p>
+      </div>
+    </div>
+    <div class="icon-box" style="background:transparent; border:none; padding:10px 0;">
+      <div class="icon" style="color: var(--primary);">3</div>
+      <div>
+        <strong>こまめにコミット</strong>
+        <p style="font-size:0.9rem; margin:0;">良い状態をこまめに保存。いつでも戻れる安心感。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div style="text-align:center; padding:40px 0; color:var(--text-muted); font-size:0.85rem; border-top: 1px solid var(--border); margin-top: 40px;">
+  <p>Claude Code 完全ガイド — 作成日: 2026年3月4日</p>
+  <p>このガイドは Claude Code (Opus 4.6) によって生成されました</p>
+</div>
+
+</div> <!-- /main -->
+</body>
+</html>
